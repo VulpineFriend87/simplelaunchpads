@@ -57,6 +57,8 @@ public class Editor {
 
     private static final int REACH = 5;
 
+    private static final String SEPARATOR = " <dark_gray>| ";
+
     /** The longest pause between two clicks of a button that is being held down. */
     private static final long HELD_CLICK = TimeUnit.MILLISECONDS.toNanos(350);
 
@@ -64,7 +66,7 @@ public class Editor {
     private static final long OWN_CLICK = TimeUnit.MILLISECONDS.toNanos(100);
 
     /** How long a notice stays above the hotbar. */
-    private static final long NOTICE = TimeUnit.MILLISECONDS.toNanos(1500);
+    private static final long NOTICE_TIME = TimeUnit.MILLISECONDS.toNanos(1500);
 
     /** How long after the last scroll the slot is sent again. */
     private static final long SCROLL_END = TimeUnit.MILLISECONDS.toNanos(250);
@@ -85,8 +87,8 @@ public class Editor {
 
     private final Map<UUID, Aim> aims = new ConcurrentHashMap<>();
 
-    /** The last problem of each player in the editor. */
-    private final Map<UUID, Warning> warnings = new ConcurrentHashMap<>();
+    /** The last notice of each player. */
+    private final Map<UUID, Notice> notices = new ConcurrentHashMap<>();
 
     private final Map<UUID, Change> changes = new ConcurrentHashMap<>();
 
@@ -101,16 +103,13 @@ public class Editor {
 
     private final Map<UUID, Long> clicks = new ConcurrentHashMap<>();
 
-    /** When each player was last told something above the hotbar. */
-    private final Map<UUID, Long> notices = new ConcurrentHashMap<>();
-
     /**
      * A pad whose blocks a player is changing, with what it had before.
      */
     private record Change(Pad pad, List<Position> positions, Pad.Target target, double distance) {
     }
 
-    private record Warning(String text, long time) {
+    private record Notice(String text, long time) {
     }
 
     public Editor(SimpleLaunchPads plugin) {
@@ -282,8 +281,12 @@ public class Editor {
         }
 
         outline(player, all, READY, draw);
-        player.sendActionBar(Colorize.color((changing == null ? messages.selecting : messages.addingBlocks)
-                .replace("%blocks%", String.valueOf(all.size()))));
+
+        if (changing == null) {
+            player.sendActionBar(Colorize.color(messages.selecting.replace("%blocks%", String.valueOf(all.size()))));
+        } else {
+            showBlocks(player, changing, all.size());
+        }
     }
 
     /** Opens the editor for a new pad, or adds the blocks to the pad being changed. */
@@ -353,10 +356,10 @@ public class Editor {
             status = messages.statusBlocked;
         }
 
-        Warning warning = warningOf(player);
+        String notice = noticeOf(player);
 
-        if (reachable && warning != null) {
-            status = warning.text();
+        if (reachable && notice != null) {
+            status = notice;
         }
 
         if (free) {
@@ -402,14 +405,19 @@ public class Editor {
             outline(player, List.of(Position.of(looking)), canAdd(pad, Position.of(looking)) ? READY : OUT_OF_REACH, draw);
         }
 
-        Config.Messages messages = plugin.getConfiguration().messages;
-        Warning warning = warningOf(player);
+        showBlocks(player, pad, pad.getPositions().size());
+    }
 
-        hint(player, messages.changingBlocks
-                .replace("%status%", warning == null ? messages.statusBlocks : warning.text())
+    private void showBlocks(Player player, Pad pad, int blocks) {
+
+        Config.Messages messages = plugin.getConfiguration().messages;
+        String notice = noticeOf(player);
+
+        player.sendActionBar(Colorize.color(messages.changingBlocks
+                .replace("%status%", notice == null ? messages.statusBlocks : notice)
                 .replace("%color%", PadColor.tag(pad))
                 .replace("%pad%", String.valueOf(pad.id))
-                .replace("%blocks%", String.valueOf(pad.getPositions().size())));
+                .replace("%blocks%", String.valueOf(blocks))));
     }
 
     private boolean canAdd(Pad pad, Position position) {
@@ -446,6 +454,7 @@ public class Editor {
         }
 
         if (block == null) {
+            hint(player, null);
             return;
         }
 
@@ -463,18 +472,36 @@ public class Editor {
                 .replace("%pad%", String.valueOf(looking.id)));
     }
 
+    /** Shows the last notice and what the wand does, which can be null. */
     private void hint(Player player, String text) {
 
-        Long time = notices.get(player.getUniqueId());
+        String notice = noticeOf(player);
 
-        if (time == null || System.nanoTime() - time >= NOTICE) {
+        if (notice != null) {
+            text = text == null ? notice : notice + SEPARATOR + text;
+        }
+
+        if (text != null) {
             player.sendActionBar(Colorize.color(text));
         }
     }
 
+    /** Shows a notice at the start of the action bar. */
     private void notify(Player player, String text) {
-        notices.put(player.getUniqueId(), System.nanoTime());
-        player.sendActionBar(Colorize.color(text));
+
+        notices.put(player.getUniqueId(), new Notice(text, System.nanoTime()));
+
+        // The action bar is only drawn with the wand in hand.
+        if (!plugin.getWand().isHeldBy(player)) {
+            player.sendActionBar(Colorize.color(text));
+        }
+    }
+
+    private String noticeOf(Player player) {
+
+        Notice notice = notices.get(player.getUniqueId());
+
+        return notice == null || System.nanoTime() - notice.time() >= NOTICE_TIME ? null : notice.text();
     }
 
     /** Returns true if the landings of the pad were found again. */
@@ -592,6 +619,7 @@ public class Editor {
     }
 
     private void startAim(Player player, Pad pad) {
+        notices.remove(player.getUniqueId());
         aims.put(player.getUniqueId(), new Aim(pad, player.getWorld()));
         plugin.getFeedback().start(player);
     }
@@ -604,6 +632,7 @@ public class Editor {
      */
     public void changeBlocks(Player player, Pad pad) {
         if (canEdit(player, pad)) {
+            notices.remove(player.getUniqueId());
             changes.put(player.getUniqueId(), new Change(pad, pad.getPositions(), pad.target, pad.distance));
             plugin.getFeedback().start(player);
         }
@@ -634,9 +663,9 @@ public class Editor {
             List<Position> left = pad.getPositions().stream().filter(other -> !other.equals(position)).toList();
 
             if (left.isEmpty()) {
-                warn(player, messages.lastBlock);
+                refuse(player, messages.lastBlock);
             } else if (Blocks.group(left.get(0), left).size() != left.size()) {
-                warn(player, messages.splitBlocks);
+                refuse(player, messages.splitBlocks);
             } else {
                 pads.removeBlock(pad, position);
                 plugin.getFeedback().remove(player);
@@ -646,14 +675,8 @@ public class Editor {
             selections.put(player.getUniqueId(), new Selection(pads, block, pad.getPositions()));
             plugin.getFeedback().select(player);
         } else {
-            warn(player, owner == null ? messages.notAdjacent : messages.otherPad);
+            refuse(player, owner == null ? messages.notAdjacent : messages.otherPad);
         }
-    }
-
-    /** Shows a problem in place of the distance or the number of blocks. */
-    private void warn(Player player, String text) {
-        warnings.put(player.getUniqueId(), new Warning(text, System.nanoTime()));
-        plugin.getFeedback().refuse(player);
     }
 
     /** Says why a landing is out of reach. */
@@ -664,13 +687,6 @@ public class Editor {
         return aim.getDistance() <= Trajectory.MAX_DISTANCE
                 ? messages.statusTooHigh
                 : messages.statusOutOfReach.replace("%max%", String.format(Locale.ROOT, "%.0f", Trajectory.MAX_DISTANCE));
-    }
-
-    private Warning warningOf(Player player) {
-
-        Warning warning = warnings.get(player.getUniqueId());
-
-        return warning == null || System.nanoTime() - warning.time() >= NOTICE ? null : warning;
     }
 
     private void refuse(Player player, String text) {
@@ -701,9 +717,18 @@ public class Editor {
             return;
         }
 
-        if (changes.remove(player.getUniqueId()) != null) {
+        Change change = changes.remove(player.getUniqueId());
+
+        if (change != null) {
+
             selections.remove(player.getUniqueId());
-            notify(player, plugin.getConfiguration().messages.blocksDone);
+            player.sendActionBar(Colorize.color(""));
+
+            if (!isDeleted(change.pad()) && !change.positions().equals(change.pad().getPositions())) {
+                player.sendMessage(Colorize.color(plugin.getConfiguration().messages.padUpdated
+                        .replace("%pad%", String.valueOf(change.pad().id))));
+            }
+
             plugin.getFeedback().save(player);
             return;
         }
@@ -824,11 +849,11 @@ public class Editor {
         }
 
         if (aim.raise(blocks)) {
-            warnings.remove(player.getUniqueId());
+            notices.remove(player.getUniqueId());
             plugin.getFeedback().height(player, aim.getHeight(), aim.getTrajectory().isReachable());
         } else {
             Config.Messages messages = plugin.getConfiguration().messages;
-            warn(player, blocks < 0 ? messages.lowestHeight : messages.highestHeight);
+            refuse(player, blocks < 0 ? messages.lowestHeight : messages.highestHeight);
         }
 
         return true;
@@ -887,7 +912,6 @@ public class Editor {
         clicks.remove(player.getUniqueId());
         looks.remove(player.getUniqueId());
         notices.remove(player.getUniqueId());
-        warnings.remove(player.getUniqueId());
         rings.remove(player.getUniqueId());
         scrolls.remove(player.getUniqueId());
 
