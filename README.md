@@ -33,11 +33,15 @@ Right click a pad with the wand to bring up its menu, or use `/slp list` from an
 
 You can change landing, the height and the direction in the editor, add or remove blocks, change the sound with its volume and pitch, change the particles on the blocks, the launch and the flight, delete the pad or restrict it to players with the `simplelaunchpads.pad.<id>` permission.
 
+![Editing a pad](images/edit.webp)
+
 ## Editor
 
 Right click to move the landing with your crosshair and right click again to place it. Scroll to change the height of the launch and press F (offhand key) to toggle between free direction and fixed target. Left click to save the pad, shift + left click to cancel.
 
 The path is **green** when it is clear, **yellow** when there are blocks in the way and **red** when the landing is out of reach.
+
+![Editor](images/editor.webp)
 
 ### Free direction or fixed target
 
