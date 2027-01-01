@@ -34,7 +34,7 @@ public class Config extends OkaeriConfig {
 
         @Comment("Particles of new pads, from styles.yml. Leave empty for none")
         @CustomKey("style")
-        public String style = "cloud";
+        public String style = "electric";
 
         @Comment("Sounds in the 'Suggested' category. The first one is the default of every pad")
         @CustomKey("sounds")
