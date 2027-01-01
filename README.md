@@ -4,6 +4,8 @@
 
 SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it will be launched in the direction they're moving (or to a fixed point). They're created and edited in-game via a custom editor.
 
+![Launch](images/launch.gif)
+
 ## Features
 
 - **In-Game Editor:** see where the players will end up as you're building the pad.
