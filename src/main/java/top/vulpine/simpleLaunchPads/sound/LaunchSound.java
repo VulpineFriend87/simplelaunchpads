@@ -9,7 +9,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
 import top.vulpine.simpleLaunchPads.pad.Pad;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LaunchSound implements Listener {
 
     public static final String DEFAULT = "default";
+
+    private static final String DEFAULT_SOUND = "entity.firework_rocket.launch";
 
     public static final String NONE = "none";
 
@@ -47,10 +48,8 @@ public class LaunchSound implements Listener {
      */
     public String of(Pad pad) {
 
-        List<String> sounds = plugin.getConfiguration().launch.sounds;
-
         if (pad.sound.equals(DEFAULT)) {
-            return sounds.isEmpty() ? null : sounds.get(0);
+            return DEFAULT_SOUND;
         }
 
         return pad.sound.equals(NONE) ? null : pad.sound;

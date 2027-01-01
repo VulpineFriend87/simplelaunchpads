@@ -36,18 +36,6 @@ public class Config extends OkaeriConfig {
         @CustomKey("style")
         public String style = "electric";
 
-        @Comment("Sounds in the 'Suggested' category. The first one is the default of every pad")
-        @CustomKey("sounds")
-        public List<String> sounds = new ArrayList<>(List.of(
-                "entity.firework_rocket.launch",
-                "entity.ender_dragon.flap",
-                "entity.bat.takeoff",
-                "entity.slime.jump",
-                "entity.ghast.shoot",
-                "block.piston.extend",
-                "item.trident.riptide_1"
-        ));
-
         @Comment("Runs on every launch")
         @Comment("Placeholders: %player%, %pad%, any PlaceholderAPI placeholder (if installed)")
         @CustomKey("actions")

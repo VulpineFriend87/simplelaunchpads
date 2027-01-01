@@ -12,7 +12,6 @@ import top.vulpine.simpleLaunchPads.sound.LaunchSound;
 import top.vulpine.simpleLaunchPads.sound.Sounds;
 import top.vulpine.simpleLaunchPads.util.Names;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -20,8 +19,6 @@ import java.util.Locale;
  * The sound of a pad: the categories to choose from, the volume and the pitch.
  */
 public final class SoundMenu extends MenuView<Pad> {
-
-    private static final String SUGGESTED = "suggested";
 
     private static final float MIN_VOLUME = 0.1f;
 
@@ -42,15 +39,10 @@ public final class SoundMenu extends MenuView<Pad> {
     protected void draw(Canvas canvas, MenuSession<Pad> session) {
 
         Pad pad = session.data();
-        List<String> categories = new ArrayList<>(List.of(SUGGESTED));
-
-        for (Sounds.Category category : Sounds.Category.values()) {
-            categories.add(category.name().toLowerCase(Locale.ROOT));
-        }
 
         PadPlaceholders.sound(plugin, canvas.placeholders(), pad);
 
-        canvas.fill('c', categories, category -> category(canvas, category, pad));
+        canvas.fill('c', List.of(Sounds.Category.values()), category -> category(canvas, category, pad));
 
         PadMenu.draw(canvas, 'C', "C", click -> {
             plugin.getSound().preview(click.player(), plugin.getSound().of(pad), pad);
@@ -71,21 +63,13 @@ public final class SoundMenu extends MenuView<Pad> {
         });
     }
 
-    private Button category(Canvas canvas, String category, Pad pad) {
+    private Button category(Canvas canvas, Sounds.Category category, Pad pad) {
 
-        Button button = canvas.button(category);
-        String title = Names.of(category);
+        String name = category.name().toLowerCase(Locale.ROOT);
+        Button button = canvas.button(name);
 
         return button.onClick(click -> plugin.getMenus().open(click.player(), plugin.getSoundListMenu(),
-                new SoundListMenu.Listing(pad, title, category.equals(SUGGESTED)
-                        ? suggested()
-                        : plugin.getSounds().in(Sounds.Category.valueOf(category.toUpperCase(Locale.ROOT))))));
-    }
-
-    private List<Sounds.Entry> suggested() {
-        return plugin.getConfiguration().launch.sounds.stream()
-                .<Sounds.Entry>map(Sounds.Single::of)
-                .toList();
+                new SoundListMenu.Listing(pad, Names.of(name), plugin.getSounds().in(category))));
     }
 
     private void search(Player player, Pad pad) {

@@ -87,12 +87,11 @@ public class MenusFile extends OkaeriConfig {
     @CustomKey("sound")
     public MenuConfig sound = MenuConfig.of("<dark_gray>Pad #%pad%: Sound",
                     "    C    ",
-                    "ccccccccc",
+                    "cccc cccc",
                     "D N F V P",
                     "####B####")
             .item('C', MenuItem.of("JUKEBOX").name("<aqua>%sound%").lore(
                     "<gray>Click: <white>listen"))
-            .look("suggested", category("FIREWORK_ROCKET", "Suggested"))
             .look("blocks", category("GRASS_BLOCK", "Blocks"))
             .look("entities", category("CREEPER_HEAD", "Entities"))
             .look("items", category("IRON_SWORD", "Items"))
