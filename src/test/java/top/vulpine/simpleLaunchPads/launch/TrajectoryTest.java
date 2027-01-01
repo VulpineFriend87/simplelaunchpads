@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TrajectoryTest {
 
     @ParameterizedTest
-    @CsvSource({"10,0,0,3", "0,12,5,1", "-8,-20,14,4", "15,3,-15,8", "0.4,0,0,10", "0,0,0,1"})
+    @CsvSource({"10,0,0,3", "0,12,5,1", "-8,-20,14,4", "25,3,-25,8", "0.4,0,0,10", "0,0,0,1"})
     @DisplayName("the path ends on the target and peaks at the height")
     void lands(double x, double y, double z, double height) {
 
@@ -46,7 +46,7 @@ class TrajectoryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "0,0,0,5,0.6"})
+    @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "30,0,10,8,0.6", "38,0,0,10,0.6", "0,0,0,5,0.6"})
     @DisplayName("players land on the target from the air and from the ground")
     void push(double x, double y, double z, double height, double slipperiness) {
 
@@ -58,6 +58,10 @@ class TrajectoryTest {
         assertTrue(trajectory.isReachable());
 
         for (int tick = 0; tick <= whole; tick++) {
+
+            if (tick >= 1 && tick <= Trajectory.GLIDE_TICKS && trajectory.needsGlide(slipperiness)) {
+                speed = trajectory.glide(tick);
+            }
 
             double drag = tick == 0 ? 0.91 * slipperiness : 0.91;
 

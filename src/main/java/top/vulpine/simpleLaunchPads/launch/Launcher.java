@@ -46,6 +46,9 @@ public class Launcher {
 
     private final Map<UUID, Movement> movements = new ConcurrentHashMap<>();
 
+    /** The long launches whose landing was not checked yet. */
+    private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
+
     /**
      * The last movement of a player.
      *
@@ -80,6 +83,12 @@ public class Launcher {
 
         movements.put(player.getUniqueId(), new Movement(
                 length < MOVING ? new Vector() : heading.multiply(1 / length), to.getY() < from.getY()));
+
+        Flight flight = flights.get(player.getUniqueId());
+
+        if (flight != null && flight.move(from, to)) {
+            plugin.getScheduler().runAtEntityLater(player, () -> correct(player, flight), 1L);
+        }
     }
 
     /**
@@ -135,11 +144,42 @@ public class Launcher {
         player.setFallDistance(0);
         player.setVelocity(trajectory.push(slipperiness));
 
+        if (trajectory.needsGlide(slipperiness)) {
+            glide(player, trajectory);
+            flights.put(player.getUniqueId(), new Flight(end(start, trajectory), player.getVelocity().getY()));
+        }
+
         playSound(player, soundOf(pad));
         plugin.getActions().run(player, plugin.getConfiguration().launch.actions,
                 Map.of("pad", String.valueOf(pad.id)));
 
         Logger.debug(Action.LAUNCH, player.getName() + " launched by pad " + pad.id + ".");
+    }
+
+    private static Vector end(Location start, Trajectory trajectory) {
+
+        List<Vector> points = trajectory.points();
+
+        return start.toVector().add(points.get(points.size() - 1));
+    }
+
+    /** Sets the speed of the path in the first ticks of it. The second time makes up for a late first one. */
+    private void glide(Player player, Trajectory trajectory) {
+        for (int i = 1; i <= Trajectory.GLIDE_TICKS; i++) {
+            int tick = i;
+            plugin.getScheduler().runAtEntityLater(player, () -> player.setVelocity(trajectory.glide(tick)), tick);
+        }
+    }
+
+    private void correct(Player player, Flight flight) {
+
+        flights.remove(player.getUniqueId(), flight);
+
+        Vector speed = flight.correction();
+
+        if (speed != null && isLaunched(player)) {
+            player.setVelocity(speed);
+        }
     }
 
     private Movement lastMovement(Player player) {
@@ -203,6 +243,7 @@ public class Launcher {
     public void forget(Player player) {
         launched.remove(player.getUniqueId());
         movements.remove(player.getUniqueId());
+        flights.remove(player.getUniqueId());
     }
 
     /**

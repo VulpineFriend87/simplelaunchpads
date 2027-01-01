@@ -10,7 +10,7 @@ SimpleLaunchPads adds launch pads to your Minecraft server, with a live in-game 
 - **Two Directions:** Free, where the player is moving, or a fixed target.
 - **Any Block:** Pressure plates, slime, slabs, or any other block.
 - **Multi-Block Pads:** Any number of blocks side by side in one pad.
-- **Velocity Based:** One push with vanilla physics. Players can steer in the air.
+- **Velocity Based:** Vanilla physics. Players can steer in the air.
 - **No Fall Damage:** Players land safely after a launch.
 - **Per-Pad Settings:** Direction, blocks, sound and permission for each pad, in a menu.
 - **Customizable Actions:** Messages, titles, commands and more on every launch, via `config.yml`.
