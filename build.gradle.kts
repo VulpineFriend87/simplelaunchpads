@@ -35,7 +35,7 @@ dependencies {
 
 group = "top.vulpine"
 val packageName = "simpleLaunchPads"
-version = "1.0.0"
+version = "1.0.1"
 description = "Launch pads with a live in-game editor: click a block, click where players land."
 
 java {
