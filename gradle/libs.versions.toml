@@ -1,6 +1,5 @@
 [versions]
 paper = "1.21-R0.1-SNAPSHOT"
-papi = "2.12.3"
 
 okaeri = "5.0.13"
 bstats = "3.2.1"
@@ -18,7 +17,6 @@ pluginyml = "0.9.0"
 
 [libraries]
 paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
-papi = { module = "me.clip:placeholderapi", version.ref = "papi" }
 
 okaeri = { module = "eu.okaeri:okaeri-configs-yaml-bukkit", version.ref = "okaeri" }
 okaeri-serdes = { module = "eu.okaeri:okaeri-configs-serdes-bukkit", version.ref = "okaeri" }

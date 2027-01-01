@@ -26,7 +26,7 @@ public final class ParticleMenu extends MenuView<ParticleMenu.Listing> {
     }
 
     public ParticleMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().particleList);
+        super(() -> MenuLooks.PARTICLE_LIST);
         this.plugin = plugin;
     }
 

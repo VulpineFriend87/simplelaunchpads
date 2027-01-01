@@ -39,7 +39,7 @@ public final class EffectMenu extends MenuView<EffectMenu.Target> {
     }
 
     public EffectMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().effect);
+        super(() -> MenuLooks.EFFECT);
         this.plugin = plugin;
     }
 

@@ -79,14 +79,11 @@ The particles on the blocks are hidden while you hold the wand.
 
 ## Configuration
 
-| File         | Description                                                    |
-|--------------|----------------------------------------------------------------|
-| `config.yml` | Messages, wand, style of new pads, fall damage, launch actions |
-| `styles.yml` | Styles                                                         |
-| `menus.yml`  | Menus                                                          |
-| `pads.yml`   | Saved pads                                                     |
-
-Launch actions run on every launch: messages, titles, commands and more. They are documented [here](https://github.com/VulpineFriend87/Actions).
+| File         | Description                                    |
+|--------------|------------------------------------------------|
+| `config.yml` | Messages, wand, style of new pads, fall damage |
+| `styles.yml` | Styles                                         |
+| `pads.yml`   | Saved pads                                     |
 
 ## Commands
 
@@ -113,7 +110,6 @@ Launch actions run on every launch: messages, titles, commands and more. They ar
 
 - Paper 1.21 or newer, Purpur or Folia
 - Java 21 or newer
-- [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) (optional, for placeholders in launch actions)
 
 ## Support & Documentation
 

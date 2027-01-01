@@ -1,9 +1,5 @@
-package top.vulpine.simpleLaunchPads.config;
+package top.vulpine.simpleLaunchPads.menu;
 
-import eu.okaeri.configs.OkaeriConfig;
-import eu.okaeri.configs.annotation.Comment;
-import eu.okaeri.configs.annotation.CustomKey;
-import eu.okaeri.configs.annotation.Header;
 import top.vulpine.menus.action.NavigationAction;
 import top.vulpine.menus.config.MenuConfig;
 import top.vulpine.menus.config.MenuItem;
@@ -14,24 +10,11 @@ import java.util.Map;
 /**
  * How the menus look.
  */
-@Header("SimpleLaunchPads menus")
-@Header("")
-@Header("Each row is nine characters, and each character is an item of the menu or of 'shared'.")
-@Header("A space is an empty slot. Names with more than one letter are items the plugin draws.")
-@Header("")
-@Header("An item can have: type (HEAD for a head), texture, owner, name, lore, amount, glow,")
-@Header("custom_model_data, click (an action list) and instead (drawn when it leads nowhere).")
-@Header("")
-@Header("   https://github.com/VulpineFriend87/Menus")
-@Header("")
-public class MenusFile extends OkaeriConfig {
+public final class MenuLooks {
 
-    @CustomKey("shared")
-    public Map<String, MenuItem> shared = shared();
+    public static final Map<String, MenuItem> SHARED = shared();
 
-    @Comment("Placeholders: %page%, %pages%. Of 'pad': %pad%, %world%, %x%, %y%, %z%, %blocks%")
-    @CustomKey("pads")
-    public MenuConfig pads = MenuConfig.of("<dark_gray>Launch Pads (%page%/%pages%)",
+    static final MenuConfig PADS = MenuConfig.of("<dark_gray>Launch Pads (%page%/%pages%)",
                     "ppppppppp",
                     "ppppppppp",
                     "ppppppppp",
@@ -44,10 +27,7 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Click: <white>settings"))
             .look("empty", MenuItem.of("BARRIER").name("<red>No pads"));
 
-    @Comment("Placeholders: %pad%, %world%, %x%, %y%, %z%, %blocks%, %direction%, %distance%, %height%, %sound%, %volume%, %pitch%, %permission%")
-    @Comment("'P' is drawn as 'public' or 'restricted'")
-    @CustomKey("pad")
-    public MenuConfig pad = MenuConfig.of("<dark_gray>Pad #%pad%",
+    static final MenuConfig PAD = MenuConfig.of("<dark_gray>Pad #%pad%",
                     "         ",
                     " EKS TPD ",
                     "         ",
@@ -83,9 +63,7 @@ public class MenusFile extends OkaeriConfig {
             .item('D', MenuItem.of("TNT").name("<red>Delete").lore(
                     "<gray>Shift + click: <white>delete"));
 
-    @Comment("Placeholders: %pad%, %sound%, %volume%, %pitch%")
-    @CustomKey("sound")
-    public MenuConfig sound = MenuConfig.of("<dark_gray>Pad #%pad%: Sound",
+    static final MenuConfig SOUND = MenuConfig.of("<dark_gray>Pad #%pad%: Sound",
                     "    C    ",
                     "cccc cccc",
                     "D N F V P",
@@ -117,9 +95,7 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Left click: <white>+0.1",
                     "<gray>Right click: <white>-0.1"));
 
-    @Comment("Placeholders: %title%, %page%, %pages%. Of 'group': %name%, %icon%, %sounds%. Of 'sound' and 'chosen': %name%, %icon%")
-    @CustomKey("sound_list")
-    public MenuConfig soundList = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
+    static final MenuConfig SOUND_LIST = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
                     "sssssssss",
                     "sssssssss",
                     "sssssssss",
@@ -137,9 +113,7 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Right click: <white>listen"))
             .look("empty", MenuItem.of("BARRIER").name("<red>No sounds"));
 
-    @Comment("Placeholders: %pad%. Of 'O', 'L' and 'T': %particle%, %color%, %shape%, %amount%, %icon%")
-    @CustomKey("particles")
-    public MenuConfig particles = MenuConfig.of("<dark_gray>Pad #%pad%: Particles",
+    static final MenuConfig PARTICLES = MenuConfig.of("<dark_gray>Pad #%pad%: Particles",
                     "         ",
                     " O L T Y ",
                     "         ",
@@ -154,10 +128,7 @@ public class MenusFile extends OkaeriConfig {
             .item('W', MenuItem.of("ENDER_EYE").name("<aqua>Preview").lore(
                     "<gray>Click: <white>show the launch"));
 
-    @Comment("Placeholders: %pad%, %place%, %particle%, %color%, %shape%, %amount%, %icon%, %around%, %lines%")
-    @Comment("'C' is drawn as 'no_color' for particles without a color. 'M' and 'I' are drawn only for some shapes")
-    @CustomKey("effect")
-    public MenuConfig effect = MenuConfig.of("<dark_gray>Pad #%pad%: %place%",
+    static final MenuConfig EFFECT = MenuConfig.of("<dark_gray>Pad #%pad%: %place%",
                     "         ",
                     "  PCSAN  ",
                     "   M I   ",
@@ -193,9 +164,7 @@ public class MenusFile extends OkaeriConfig {
             .item('N', MenuItem.of("BARRIER").name("<red>No particle").lore(
                     "<gray>Click: <white>remove"));
 
-    @Comment("Placeholders: %title%, %page%, %pages%. Of 'particle' and 'chosen': %name%, %icon%")
-    @CustomKey("particle_list")
-    public MenuConfig particleList = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
+    static final MenuConfig PARTICLE_LIST = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
                     "ppppppppp",
                     "ppppppppp",
                     "ppppppppp",
@@ -209,9 +178,7 @@ public class MenusFile extends OkaeriConfig {
             .look("chosen", MenuItem.of("%icon%").name("<green>%name%").glow())
             .look("empty", MenuItem.of("BARRIER").name("<red>No particles"));
 
-    @Comment("Placeholders: %place%, %color%. Of 'color' and 'chosen': %name%, %icon%, %tag%")
-    @CustomKey("colors")
-    public MenuConfig colors = MenuConfig.of("<dark_gray>%place%: Color",
+    static final MenuConfig COLORS = MenuConfig.of("<dark_gray>%place%: Color",
                     "ccccccccc",
                     "cccccccRH",
                     "####B####")
@@ -225,9 +192,7 @@ public class MenusFile extends OkaeriConfig {
                     "",
                     "<gray>Click: <white>type in chat"));
 
-    @Comment("Placeholders: %pad%, %page%, %pages%. Of 'style': %name%, %icon%")
-    @CustomKey("styles")
-    public MenuConfig styles = MenuConfig.of("<dark_gray>Pad #%pad%: Styles",
+    static final MenuConfig STYLES = MenuConfig.of("<dark_gray>Pad #%pad%: Styles",
                     "         ",
                     "sssssssss",
                     "         ",
@@ -236,6 +201,9 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Click: <white>use"))
             .item('N', MenuItem.of("GRAY_DYE").name("<aqua>None").lore(
                     "<gray>Click: <white>remove the particles"));
+
+    private MenuLooks() {
+    }
 
     private static MenuItem.Builder category(String type, String name) {
         return MenuItem.of(type).name("<aqua>" + name).lore("<gray>Click: <white>open");

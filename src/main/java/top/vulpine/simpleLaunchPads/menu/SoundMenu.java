@@ -31,7 +31,7 @@ public final class SoundMenu extends MenuView<Pad> {
     private final SimpleLaunchPads plugin;
 
     public SoundMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().sound);
+        super(() -> MenuLooks.SOUND);
         this.plugin = plugin;
     }
 

@@ -14,7 +14,7 @@ public final class PadsMenu extends MenuView<Void> {
     private final SimpleLaunchPads plugin;
 
     public PadsMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().pads);
+        super(() -> MenuLooks.PADS);
         this.plugin = plugin;
     }
 

@@ -98,7 +98,7 @@ public class LaunchListener implements Listener {
             return;
         }
 
-        if (plugin.getConfiguration().launch.preventFallDamage && plugin.getLauncher().isLaunched(player)) {
+        if (plugin.getConfiguration().preventFallDamage && plugin.getLauncher().isLaunched(player)) {
             event.setCancelled(true);
         }
     }
@@ -111,7 +111,6 @@ public class LaunchListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         plugin.getLauncher().forget(event.getPlayer());
-        plugin.getActions().cancel(event.getPlayer());
     }
 
 }

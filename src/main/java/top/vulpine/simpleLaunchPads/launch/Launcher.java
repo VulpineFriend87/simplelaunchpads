@@ -173,8 +173,6 @@ public class Launcher {
 
         plugin.getSound().launch(player, pad);
         plugin.getEffects().launch(player, pad);
-        plugin.getActions().run(player, plugin.getConfiguration().launch.actions,
-                Map.of("pad", String.valueOf(pad.id)));
 
         Logger.debug(Action.LAUNCH, player.getName() + " launched by pad " + pad.id + ".");
     }

@@ -21,7 +21,7 @@ public final class ColorMenu extends MenuView<EffectMenu.Target> {
     private final SimpleLaunchPads plugin;
 
     public ColorMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().colors);
+        super(() -> MenuLooks.COLORS);
         this.plugin = plugin;
     }
 

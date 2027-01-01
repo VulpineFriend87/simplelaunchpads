@@ -7,27 +7,20 @@ import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.yaml.bukkit.YamlBukkitConfigurer;
 import eu.okaeri.configs.yaml.bukkit.serdes.SerdesBukkit;
 import lombok.Getter;
-import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.BukkitLamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
-import top.vulpine.actions.Actions;
 import top.vulpine.actions.BuiltinActions;
-import top.vulpine.actions.action.ActionRegistry;
-import top.vulpine.actions.action.ActionSerdes;
-import top.vulpine.actions.action.SequenceRegistry;
 import top.vulpine.commons.log.LogAction;
 import top.vulpine.commons.log.Logger;
 import top.vulpine.commons.text.Colorize;
 import top.vulpine.commons.text.Dialect;
 import top.vulpine.menus.Menus;
-import top.vulpine.menus.config.MenuSerdes;
 import top.vulpine.simpleLaunchPads.command.MainCommand;
 import top.vulpine.simpleLaunchPads.command.annotation.RequiresPermission;
 import top.vulpine.simpleLaunchPads.command.exception.ExceptionHandler;
 import top.vulpine.simpleLaunchPads.config.Config;
-import top.vulpine.simpleLaunchPads.config.MenusFile;
 import top.vulpine.simpleLaunchPads.config.StylesFile;
 import top.vulpine.simpleLaunchPads.editor.Editor;
 import top.vulpine.simpleLaunchPads.editor.Feedback;
@@ -39,6 +32,7 @@ import top.vulpine.simpleLaunchPads.listener.WandListener;
 import top.vulpine.simpleLaunchPads.menu.ColorMenu;
 import top.vulpine.simpleLaunchPads.menu.EffectMenu;
 import top.vulpine.simpleLaunchPads.menu.EffectsMenu;
+import top.vulpine.simpleLaunchPads.menu.MenuLooks;
 import top.vulpine.simpleLaunchPads.menu.PadMenu;
 import top.vulpine.simpleLaunchPads.menu.PadsMenu;
 import top.vulpine.simpleLaunchPads.menu.ParticleMenu;
@@ -48,7 +42,6 @@ import top.vulpine.simpleLaunchPads.menu.StyleMenu;
 import top.vulpine.simpleLaunchPads.pad.PadManager;
 import top.vulpine.simpleLaunchPads.sound.LaunchSound;
 import top.vulpine.simpleLaunchPads.sound.Sounds;
-import top.vulpine.simpleLaunchPads.util.ActionRunner;
 import top.vulpine.simpleLaunchPads.util.ChatPrompt;
 import top.vulpine.simpleLaunchPads.util.PermissionChecker;
 
@@ -61,12 +54,8 @@ import java.io.File;
 public final class SimpleLaunchPads extends JavaPlugin {
 
     private Config configuration;
-    private MenusFile menusFile;
     private StylesFile styles;
 
-    private ActionRegistry registry;
-    private ActionRunner actions;
-    private SequenceRegistry sequences;
     private FoliaLib foliaLib;
 
     private PadManager pads;
@@ -96,7 +85,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
     private boolean started;
 
     private enum Action implements LogAction {
-        CONFIG, SETUP, ACTIONS
+        CONFIG, SETUP
     }
 
     @Override
@@ -120,23 +109,13 @@ public final class SimpleLaunchPads extends JavaPlugin {
         Logger.builder().logger(getComponentLogger()).build();
         this.started = true;
 
-        Actions.logger(message -> Logger.warn(Action.ACTIONS, message));
-
         this.foliaLib = new FoliaLib(this);
-        this.registry = BuiltinActions.registry();
-
-        // Adds the menu actions to the registry, so it comes before the config is read.
-        this.menus = new Menus(this, getScheduler(), registry);
+        this.menus = new Menus(this, getScheduler(), BuiltinActions.registry());
         this.pads = new PadManager(new File(getDataFolder(), "pads.yml"));
 
         if (!loadConfiguration() || !pads.load()) {
             getServer().getPluginManager().disablePlugin(this);
             return;
-        }
-
-        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            Actions.placeholders(PlaceholderAPI::setPlaceholders);
-            Logger.debug(Action.SETUP, "PlaceholderAPI found, placeholders in actions will be expanded.");
         }
 
         Logger.debug(Action.SETUP, "Scheduling through FoliaLib, detected platform: " + foliaLib.getImplType() + ".");
@@ -158,7 +137,6 @@ public final class SimpleLaunchPads extends JavaPlugin {
         }
 
         Logger.debug(Action.SETUP, "Preparing the launcher and the editor...");
-        actions = new ActionRunner(this);
         launcher = new Launcher(this);
         sound = new LaunchSound(this);
         sounds = new Sounds();
@@ -176,8 +154,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
         particleMenu = new ParticleMenu(this);
         colorMenu = new ColorMenu(this);
         styleMenu = new StyleMenu(this);
-        menus.shared(() -> menusFile.shared)
-                .sequences(() -> sequences)
+        menus.shared(() -> MenuLooks.SHARED)
                 .onFailure(player -> player.sendMessage(Colorize.color(configuration.messages.menuFailed)))
                 .menu("pads", new PadsMenu(this))
                 .menu("pad", padMenu)
@@ -216,10 +193,6 @@ public final class SimpleLaunchPads extends JavaPlugin {
             editor.finishAll();
         }
 
-        if (actions != null) {
-            actions.cancelAll();
-        }
-
         if (foliaLib != null) {
             foliaLib.getScheduler().cancelAllTasks();
         }
@@ -229,30 +202,23 @@ public final class SimpleLaunchPads extends JavaPlugin {
     }
 
     /**
-     * Reads the config and the menus, and rebuilds the named sequences.
+     * Reads the config and the styles.
      *
      * @return false if a file could not be read
      */
     public boolean loadConfiguration() {
 
         Config config = read(Config.class, "config.yml");
-        MenusFile menusConfig = read(MenusFile.class, "menus.yml");
-
         StylesFile stylesFile = read(StylesFile.class, "styles.yml");
 
-        if (config == null || menusConfig == null || stylesFile == null) {
+        if (config == null || stylesFile == null) {
             return false;
         }
 
         this.configuration = config;
-        this.menusFile = menusConfig;
         this.styles = stylesFile;
 
         Logger.setLevel(configuration.logLevel);
-
-        SequenceRegistry loaded = new SequenceRegistry();
-        loaded.putAll(configuration.sequences);
-        this.sequences = loaded;
 
         return true;
     }
@@ -260,8 +226,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
     private <T extends OkaeriConfig> T read(Class<T> type, String name) {
         try {
             return ConfigManager.create(type, (it) -> {
-                it.withConfigurer(new YamlBukkitConfigurer(), new SerdesBukkit(), new MenuSerdes(),
-                        new ActionSerdes(registry));
+                it.withConfigurer(new YamlBukkitConfigurer(), new SerdesBukkit());
                 it.withBindFile(new File(getDataFolder(), name));
                 it.saveDefaults();
                 it.load(true);

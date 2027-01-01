@@ -19,7 +19,7 @@ public final class StyleMenu extends MenuView<Pad> {
     private final SimpleLaunchPads plugin;
 
     public StyleMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().styles);
+        super(() -> MenuLooks.STYLES);
         this.plugin = plugin;
     }
 

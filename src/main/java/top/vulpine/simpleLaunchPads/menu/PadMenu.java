@@ -23,7 +23,7 @@ public final class PadMenu extends MenuView<Pad> {
     private final SimpleLaunchPads plugin;
 
     public PadMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().pad);
+        super(() -> MenuLooks.PAD);
         this.plugin = plugin;
     }
 
@@ -62,11 +62,9 @@ public final class PadMenu extends MenuView<Pad> {
         draw(canvas, 'D', "D", click -> delete(click, pad));
     }
 
-    /** Draws an item of the config with a handler, if it is there. */
+    /** Draws an item with a handler. */
     static void draw(Canvas canvas, char character, String item, Consumer<MenuClick> handler) {
-        if (canvas.has(item)) {
-            canvas.draw(character, canvas.button(item).onClick(handler));
-        }
+        canvas.draw(character, canvas.button(item).onClick(handler));
     }
 
     private void togglePermission(Player player, Pad pad) {

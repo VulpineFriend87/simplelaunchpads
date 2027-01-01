@@ -4,22 +4,14 @@ import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.annotation.Comment;
 import eu.okaeri.configs.annotation.CustomKey;
 import eu.okaeri.configs.annotation.Header;
-import top.vulpine.actions.action.Action;
 import top.vulpine.commons.log.LogLevel;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Header("SimpleLaunchPads Configuration - By Vulpine (https://vulpine.top)")
 @Header("")
-@Header("Pads are created in-game with '/slp wand'. The menus are in menus.yml.")
-@Header("")
-@Header("Action lists can send messages and titles, play sounds, run commands, wait,")
-@Header("and branch on conditions. Every action, target and placeholder is documented at:")
-@Header("")
-@Header("   https://github.com/VulpineFriend87/Actions")
+@Header("Pads are created in-game with '/slp wand'.")
 @Header("")
 public class Config extends OkaeriConfig {
 
@@ -27,21 +19,9 @@ public class Config extends OkaeriConfig {
     @CustomKey("default_style")
     public String defaultStyle = "electric";
 
-    @CustomKey("launch")
-    public Launch launch = new Launch();
-
-    public static class Launch extends OkaeriConfig {
-
-        @Comment("If true, players take no fall damage when they land after a launch")
-        @CustomKey("prevent_fall_damage")
-        public boolean preventFallDamage = true;
-
-        @Comment("Runs on every launch")
-        @Comment("Placeholders: %player%, %pad%, any PlaceholderAPI placeholder (if installed)")
-        @CustomKey("actions")
-        public List<Action> actions = new ArrayList<>();
-
-    }
+    @Comment("If true, players take no fall damage when they land after a launch")
+    @CustomKey("prevent_fall_damage")
+    public boolean preventFallDamage = true;
 
     @CustomKey("wand")
     public Wand wand = new Wand();
@@ -235,10 +215,6 @@ public class Config extends OkaeriConfig {
         public String padTooFar = "<red>Too far from the pad";
 
     }
-
-    @Comment("Action lists with a name, for the 'run' action")
-    @CustomKey("sequences")
-    public Map<String, List<Action>> sequences = new LinkedHashMap<>();
 
     @Comment("Log level for the plugin. Can be: DEBUG, INFO, WARN, ERROR.")
     @Comment("Leave as it is if you don't know what to choose.")

@@ -29,7 +29,7 @@ public final class SoundListMenu extends MenuView<SoundListMenu.Listing> {
     }
 
     public SoundListMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().soundList);
+        super(() -> MenuLooks.SOUND_LIST);
         this.plugin = plugin;
     }
 

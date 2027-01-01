@@ -11,7 +11,6 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.tcoded.com/releases")
-    maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.okaeri.cloud/releases")
     maven("https://repo.vulpine.top/repository/maven-open/")
 }
@@ -28,7 +27,6 @@ dependencies {
     implementation(libs.lamp.bukkit)
 
     compileOnly(libs.paper)
-    compileOnly(libs.papi)
 
     testImplementation(libs.paper)
     testImplementation(libs.junit)
@@ -91,6 +89,4 @@ bukkit {
     author = "VulpineFriend87"
     website = "https://vulpine.top"
     foliaSupported = true
-
-    softDepend = listOf("PlaceholderAPI")
 }

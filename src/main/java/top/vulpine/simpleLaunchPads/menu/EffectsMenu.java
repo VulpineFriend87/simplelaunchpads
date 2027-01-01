@@ -15,7 +15,7 @@ public final class EffectsMenu extends MenuView<Pad> {
     private final SimpleLaunchPads plugin;
 
     public EffectsMenu(SimpleLaunchPads plugin) {
-        super(() -> plugin.getMenusFile().particles);
+        super(() -> MenuLooks.PARTICLES);
         this.plugin = plugin;
     }
 
