@@ -1,6 +1,6 @@
 <a href="https://modrinth.com/plugin/simplelaunchpads"><img alt="Available on Modrinth" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg"></a>
-<img alt="Works on Paper 1.21+" src="https://img.shields.io/badge/Paper-1.21%2B-white?style=for-the-badge">
-<img alt="Requires Java 21+" src="https://img.shields.io/badge/Java-21%2B-white?style=for-the-badge">
+<img alt="Works on Paper 1.21+" height="56" src="https://m.v87.eu/u/ZivLkc.svg">
+<img alt="Requires Java 21+" height="56" src="https://m.v87.eu/u/WqRMO8.svg">
 
 SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it will be launched in the direction they're moving (or to a fixed point). They're created and edited in-game via a custom editor.
 
