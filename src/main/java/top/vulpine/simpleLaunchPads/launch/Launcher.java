@@ -1,0 +1,223 @@
+package top.vulpine.simpleLaunchPads.launch;
+
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+import top.vulpine.commons.log.LogAction;
+import top.vulpine.commons.log.Logger;
+import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
+import top.vulpine.simpleLaunchPads.config.Config;
+import top.vulpine.simpleLaunchPads.pad.Pad;
+import top.vulpine.simpleLaunchPads.util.PermissionChecker;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Launches players, and keeps them safe until they land.
+ */
+public class Launcher {
+
+    public static final String DEFAULT_SOUND = "default";
+
+    public static final String NO_SOUND = "none";
+
+    /** How long a player cannot be launched again, in nanoseconds. */
+    private static final long COOLDOWN = TimeUnit.MILLISECONDS.toNanos(500);
+
+    /** How long the next movement of a player who lands on a pad is waited for, in ticks. */
+    private static final int LANDING_TICKS = 2;
+
+    /** The slowest movement that has a direction, in blocks. */
+    private static final double MOVING = 0.01;
+
+    /** How far below the feet is the block that slows a player down. */
+    private static final double GROUND_DEPTH = 0.5;
+
+    private final SimpleLaunchPads plugin;
+
+    /** When each player in the air was launched. */
+    private final Map<UUID, Long> launched = new ConcurrentHashMap<>();
+
+    private final Map<UUID, Movement> movements = new ConcurrentHashMap<>();
+
+    /**
+     * The last movement of a player.
+     *
+     * @param heading where the player went, of length 1, or zero for a player who stood still
+     * @param falling whether the player went down
+     */
+    private record Movement(Vector heading, boolean falling) {
+
+        private static final Movement NONE = new Movement(new Vector(), false);
+
+    }
+
+    private enum Action implements LogAction {
+        LAUNCH
+    }
+
+    public Launcher(SimpleLaunchPads plugin) {
+        this.plugin = plugin;
+    }
+
+    /**
+     * Remembers where a player is going.
+     *
+     * @param player the player
+     * @param from where the movement started
+     * @param to where it ended
+     */
+    public void move(Player player, Location from, Location to) {
+
+        Vector heading = new Vector(to.getX() - from.getX(), 0, to.getZ() - from.getZ());
+        double length = heading.length();
+
+        movements.put(player.getUniqueId(), new Movement(
+                length < MOVING ? new Vector() : heading.multiply(1 / length), to.getY() < from.getY()));
+    }
+
+    /**
+     * Launches a player who stepped on a pad, if they can use it.
+     *
+     * @param player the player
+     * @param pad the pad
+     */
+    public void step(Player player, Pad pad) {
+
+        if (player.getGameMode() == GameMode.SPECTATOR || player.isFlying() || player.isInsideVehicle()) {
+            return;
+        }
+
+        if (isCoolingDown(player) || plugin.getWand().isHeldBy(player)) {
+            return;
+        }
+
+        if (pad.permission && !PermissionChecker.hasPermission(player, "pad", String.valueOf(pad.id))) {
+            return;
+        }
+
+        launched.put(player.getUniqueId(), System.nanoTime());
+
+        Movement contact = lastMovement(player);
+
+        // A speed set while the server handles a movement is lost if the player touches the ground in it.
+        plugin.getScheduler().runAtEntityLater(player, () -> await(player, pad, contact, LANDING_TICKS), 1L);
+    }
+
+    /** Players who land can jump again at once, and the server knows only with their next movement. */
+    private void await(Player player, Pad pad, Movement contact, int ticks) {
+
+        if (!contact.falling() || ticks == 0 || lastMovement(player) != contact) {
+            launch(player, pad);
+            return;
+        }
+
+        plugin.getScheduler().runAtEntityLater(player, () -> await(player, pad, contact, ticks - 1), 1L);
+    }
+
+    private void launch(Player player, Pad pad) {
+
+        Location start = player.getLocation();
+
+        if (!player.isOnline() || !start.getWorld().getName().equals(pad.world)) {
+            return;
+        }
+
+        Trajectory trajectory = pad.launch(start, lastMovement(player).heading());
+        double slipperiness = slipperiness(player, start);
+
+        player.setFallDistance(0);
+        player.setVelocity(trajectory.push(slipperiness));
+
+        playSound(player, soundOf(pad));
+        plugin.getActions().run(player, plugin.getConfiguration().launch.actions,
+                Map.of("pad", String.valueOf(pad.id)));
+
+        Logger.debug(Action.LAUNCH, player.getName() + " launched by pad " + pad.id + ".");
+    }
+
+    private Movement lastMovement(Player player) {
+        return movements.getOrDefault(player.getUniqueId(), Movement.NONE);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static double slipperiness(Player player, Location location) {
+        return player.isOnGround()
+                ? location.clone().subtract(0, GROUND_DEPTH, 0).getBlock().getType().getSlipperiness()
+                : 1;
+    }
+
+    /**
+     * @param pad the pad
+     * @return the key of its sound, or null for none
+     */
+    public String soundOf(Pad pad) {
+
+        List<String> sounds = plugin.getConfiguration().launch.sounds;
+
+        if (pad.sound.equals(DEFAULT_SOUND)) {
+            return sounds.isEmpty() ? null : sounds.get(0);
+        }
+
+        return pad.sound.equals(NO_SOUND) ? null : pad.sound;
+    }
+
+    /**
+     * Plays a launch sound that follows a player.
+     *
+     * @param player the player
+     * @param sound the key of the sound, or null for none
+     */
+    public void playSound(Player player, String sound) {
+
+        if (sound == null) {
+            return;
+        }
+
+        Config.Launch config = plugin.getConfiguration().launch;
+
+        player.getWorld().playSound(player, sound, SoundCategory.PLAYERS, config.volume, config.pitch);
+    }
+
+    /**
+     * Forgets a player who landed, a tick later: the fall damage comes after the movement.
+     *
+     * @param player the player
+     */
+    public void land(Player player) {
+
+        UUID id = player.getUniqueId();
+        Long time = launched.get(id);
+
+        if (time != null && !isCoolingDown(player)) {
+            plugin.getScheduler().runAtEntityLater(player, () -> launched.remove(id, time), 1L);
+        }
+    }
+
+    public void forget(Player player) {
+        launched.remove(player.getUniqueId());
+        movements.remove(player.getUniqueId());
+    }
+
+    /**
+     * @param player the player
+     * @return true from a launch to the landing
+     */
+    public boolean isLaunched(Player player) {
+        return launched.containsKey(player.getUniqueId());
+    }
+
+    private boolean isCoolingDown(Player player) {
+
+        Long time = launched.get(player.getUniqueId());
+
+        return time != null && System.nanoTime() - time < COOLDOWN;
+    }
+
+}

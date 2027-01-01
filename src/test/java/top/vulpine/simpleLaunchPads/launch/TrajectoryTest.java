@@ -1,0 +1,71 @@
+package top.vulpine.simpleLaunchPads.launch;
+
+import org.bukkit.util.Vector;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@DisplayName("Trajectory")
+class TrajectoryTest {
+
+    @ParameterizedTest
+    @CsvSource({"10,0,0,3", "0,12,5,1", "-8,-20,14,4", "15,3,-15,8", "0.4,0,0,10", "0,0,0,1"})
+    @DisplayName("the path ends on the target and peaks at the height")
+    void lands(double x, double y, double z, double height) {
+
+        Trajectory trajectory = Trajectory.solve(new Vector(x, y, z), height);
+        List<Vector> points = trajectory.points();
+        Vector end = points.get(points.size() - 1);
+
+        assertTrue(trajectory.isReachable());
+        assertEquals(x, end.getX(), 1e-6);
+        assertEquals(y, end.getY(), 1e-6);
+        assertEquals(z, end.getZ(), 1e-6);
+
+        double top = points.stream().mapToDouble(Vector::getY).max().orElseThrow();
+        assertEquals(Math.max(y, 0) + height, top, 1e-6);
+    }
+
+    @Test
+    @DisplayName("a target out of reach is reported and the path falls short")
+    void tooFar() {
+
+        Trajectory far = Trajectory.solve(new Vector(80, 0, 0), 5);
+        List<Vector> points = far.points();
+
+        assertFalse(far.isReachable());
+        assertTrue(points.get(points.size() - 1).getX() < 80);
+        assertFalse(Trajectory.solve(new Vector(0, 50, 0), 30).isReachable());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "0,0,0,5,0.6"})
+    @DisplayName("players land on the target from the air and from the ground")
+    void push(double x, double y, double z, double height, double slipperiness) {
+
+        Trajectory trajectory = Trajectory.solve(new Vector(x, y, z), height);
+        Vector speed = trajectory.push(slipperiness);
+        Vector position = new Vector();
+        int whole = (int) trajectory.getTicks();
+
+        assertTrue(trajectory.isReachable());
+
+        for (int tick = 0; tick <= whole; tick++) {
+
+            double drag = tick == 0 ? 0.91 * slipperiness : 0.91;
+
+            position.add(speed.clone().multiply(tick == whole ? trajectory.getTicks() - whole : 1));
+            speed = new Vector(speed.getX() * drag, (speed.getY() - 0.08) * 0.98, speed.getZ() * drag);
+        }
+
+        assertEquals(0, position.distance(new Vector(x, y, z)), 1e-6);
+    }
+
+}
