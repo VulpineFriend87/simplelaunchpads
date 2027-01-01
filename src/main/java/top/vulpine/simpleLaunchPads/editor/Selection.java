@@ -41,6 +41,9 @@ public class Selection {
     /** The blocks the crosshair passed over since the last click. */
     private final List<Position> trail = new ArrayList<>();
 
+    /** Whether the item of the player is in use, which tells when the click is released. */
+    private boolean exact;
+
     /** The block under the crosshair, or null if it is not at the height of the first one. */
     private Position last;
 
@@ -103,6 +106,14 @@ public class Selection {
         return position.sides().stream().anyMatch(side -> positions.contains(side) || saved.contains(side))
                 && pads.at(position) == null
                 && !position.block(world).getType().isAir();
+    }
+
+    public boolean isExact() {
+        return exact;
+    }
+
+    public void setExact() {
+        this.exact = true;
     }
 
     public boolean isNew() {

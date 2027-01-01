@@ -126,11 +126,54 @@ public class Editor {
             return;
         }
 
-        long[] draws = {0};
-        WrappedTask task = plugin.getScheduler().runAtEntityTimer(player, () -> draw(player, draws[0]++), 1, DRAW_TICKS);
+        long[] ticks = {0};
+        WrappedTask task = plugin.getScheduler().runAtEntityTimer(player, () -> tick(player, ticks[0]++), 1, 1);
 
         if (task != null) {
             holders.put(player.getUniqueId(), task);
+        }
+    }
+
+    private void tick(Player player, long tick) {
+
+        Selection selection = selections.get(player.getUniqueId());
+
+        if (selection != null && player.isHandRaised()) {
+            selection.setExact();
+            paint(player, selection);
+        }
+
+        if (tick % DRAW_TICKS == 0) {
+            draw(player, tick / DRAW_TICKS);
+        }
+    }
+
+    private void paint(Player player, Selection selection) {
+
+        selection.follow(player);
+
+        if (selection.paint()) {
+            plugin.getFeedback().select(player);
+        }
+    }
+
+    public boolean isSelecting(Player player) {
+        return selections.containsKey(player.getUniqueId());
+    }
+
+    /**
+     * Ends the selection of a player whose item was in use.
+     *
+     * @param player the player
+     */
+    public void release(Player player) {
+
+        Selection selection = selections.get(player.getUniqueId());
+
+        if (selection != null && selection.isExact()) {
+            paint(player, selection);
+            clicks.remove(player.getUniqueId());
+            finishSelection(player, selection);
         }
     }
 
@@ -181,9 +224,15 @@ public class Editor {
         List<Position> positions = selection.getPositions();
         long now = System.nanoTime();
 
-        // The client sends clicks while the button is down, and nothing when it is released.
-        if (now - clicks.getOrDefault(player.getUniqueId(), now) >= HELD_CLICK) {
+        if (selection.isExact()) {
 
+            if (!player.isHandRaised()) {
+                finishSelection(player, selection);
+                return;
+            }
+        } else if (now - clicks.getOrDefault(player.getUniqueId(), now) >= HELD_CLICK) {
+
+            // The client sends clicks while the button is down, and nothing when it is released.
             // A late click of the same hold would place the target.
             clicks.put(player.getUniqueId(), now);
 
@@ -444,12 +493,7 @@ public class Editor {
 
         if (selection != null) {
 
-            selection.follow(player);
-
-            if (selection.paint()) {
-                plugin.getFeedback().select(player);
-            }
-
+            paint(player, selection);
             return;
         }
 

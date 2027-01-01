@@ -1,6 +1,8 @@
 package top.vulpine.simpleLaunchPads.listener;
 
+import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -50,9 +52,18 @@ public class WandListener implements Listener {
 
         if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
             plugin.getEditor().use(player, event.getClickedBlock());
+
+            if (plugin.getEditor().isSelecting(player) && Wand.isHoldable(event.getItem())) {
+                event.setUseItemInHand(Event.Result.ALLOW);
+            }
         } else {
             plugin.getEditor().leftClick(player);
         }
+    }
+
+    @EventHandler
+    public void onRelease(PlayerStopUsingItemEvent event) {
+        plugin.getEditor().release(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
