@@ -2,7 +2,7 @@
 <img alt="Works on Paper 1.21+" src="https://img.shields.io/badge/Paper-1.21%2B-white?style=for-the-badge">
 <img alt="Requires Java 21+" src="https://img.shields.io/badge/Java-21%2B-white?style=for-the-badge">
 
-SimpleLaunchPads turns any block into a launch pad. Build it in-game, see the landing before you save and customize every sound and particle.
+SimpleLaunchPads turns any block into a launch pad. Players who step on it are launched in the direction they are moving, or to a fixed point. Pads are created and edited in-game with a custom editor.
 
 ## Features
 
@@ -25,11 +25,11 @@ SimpleLaunchPads turns any block into a launch pad. Build it in-game, see the la
 
 ## Edit a pad
 
-Right click a pad with the wand to open its menu, or open it from anywhere with `/slp list`. You can change the launch in the editor, add or remove blocks, and customize the sound and particles. A pad can also be restricted to players with the `simplelaunchpads.pad.<id>` permission.
+Right click a pad with the wand to open its menu, or open it from anywhere with `/slp list`. You can change landing, height and direction in the editor, add or remove blocks, change the sound with its volume and pitch, change the particles of the blocks, the launch and the flight, delete the pad, or restrict it to players with the `simplelaunchpads.pad.<id>` permission.
 
 ## Editor
 
-Right click to move the landing with your crosshair and right click again to place it. Scroll to change the height of the launch, and press F to switch between free direction and fixed target. Left click saves the pad, shift + left click cancels.
+Right click to move the landing with your crosshair and right click again to place it. Scroll to change the height of the launch, and press F (offhand key) to switch between free direction and fixed target. Use left click to save the pad and shift + left click to cancel.
 
 The path is **green** when it is clear, **yellow** when there are blocks in the way, and **red** when the landing is out of reach.
 
