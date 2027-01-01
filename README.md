@@ -2,109 +2,118 @@
 <img alt="Works on Paper 1.21+" src="https://img.shields.io/badge/Paper-1.21%2B-white?style=for-the-badge">
 <img alt="Requires Java 21+" src="https://img.shields.io/badge/Java-21%2B-white?style=for-the-badge">
 
-SimpleLaunchPads adds launch pads to your Minecraft server, with a live in-game editor. Click a block, click where to land, done.
+SimpleLaunchPads turns any block into a launch pad. Players who step on it are launched in the direction they are moving, or to a fixed point. Pads are created and edited in-game with a wand, and the landing is drawn in particles while you aim.
 
 ## Features
 
-- **Live Editor:** The path and the landing in particles while you edit.
-- **Two Directions:** Free, where the player is moving, or a fixed target.
-- **Any Block:** Pressure plates, slime, slabs, or any other block.
-- **Multi-Block Pads:** Any number of blocks side by side in one pad.
-- **Velocity Based:** Vanilla physics. Players can steer in the air.
-- **No Fall Damage:** Players land safely after a launch.
-- **Per-Pad Settings:** Direction, blocks, sound, particles and permission for each pad, in a menu.
-- **Customizable Actions:** Messages, titles, commands and more on every launch, via `config.yml`.
-- **Placeholder Support:** Integrates with PlaceholderAPI.
+- **In-Game Editor:** Aim with the crosshair, scroll for the height, click to save.
+- **Any Block:** Pressure plates, slime, slabs, or any other block. A pad can have more than one.
+- **Free Direction or Fixed Target:** Launch players where they are heading, or always to the same point.
+- **Accurate Landings:** Up to 96 blocks away, without fall damage.
+- **Sounds & Particles:** Any sound and particle of the game, chosen in a menu for each pad.
+- **Permissions:** A pad can be public or restricted.
 - **Folia Support:** Works on Paper, Purpur and Folia.
 
-## Creating a pad
+## Create your first pad
 
-1. Run `/slp wand` and hold the wand.
-2. Right click the block to launch from. Hold the click and pass over more blocks for a larger pad.
-3. Look where to land and right click to place it.
+1. Run `/slp wand`.
+2. Right click a block. This is the pad.
+3. Look at where players land, and right click. Scroll to change the height.
 4. Left click to save.
 
-| Control            | Description                                 |
-|--------------------|---------------------------------------------|
-| Right click        | Picks up or places the landing              |
-| Scroll             | Changes the height                          |
-| F                  | Free direction or fixed target              |
-| Left click         | Saves and leaves the editor                 |
-| Shift + left click | Cancels the changes and leaves the editor   |
+Players are launched in the direction they are moving, as far as the point you chose. To launch everyone to that exact point, press F before step 3.
 
-Shift cancels while the right click is held.
+Step on the pad to try it. Put the wand away first: pads do not launch players who hold it.
 
-With a free direction, players go where they were moving. The ring shows where they land, the line shows how high they go. Players who stand still are launched straight up. With distance 0 the pad is a trampoline.
+For a pad with more blocks, hold right click in step 2 and move the crosshair over them.
 
-## Editing a pad
+## Edit a pad
 
-Right click a pad with the wand to open its settings.
+Right click a pad with the wand to open its menu.
 
-| Setting    | Description                                                                |
-|------------|----------------------------------------------------------------------------|
-| Editor     | Changes the direction, the distance, the height or the target              |
-| Blocks     | Hold right click over blocks next to the pad to add them, right click its blocks to remove them |
-| Sound      | Any sound of the game, its volume and its pitch                            |
-| Particles  | On the blocks, at the launch and in flight                                 |
-| Permission | Public, or restricted to `simplelaunchpads.pad.<id>`                       |
-| Delete     | Shift + click to delete the pad                                            |
+| Button      | Description                                        |
+|-------------|----------------------------------------------------|
+| Editor      | Landing, height and direction                      |
+| Blocks      | Add or remove blocks                               |
+| Sound       | Sound, volume and pitch                            |
+| Particles   | On the blocks, at the launch and in flight         |
+| Permission  | Public, or only with `simplelaunchpads.pad.<id>`   |
+| Delete      | Shift + click                                      |
 
-Each saved pad has its own color, the same for its outline, its path and its landing. The pad in the editor is drawn in these colors:
+`/slp list` opens the same menus from anywhere.
 
-| Color     | Meaning                                    |
-|-----------|--------------------------------------------|
-| Green     | The landing can be placed                  |
-| Yellow    | Blocks in the way                          |
-| Red       | Out of reach, also for saved pads          |
+## Editor controls
 
-Pads do not launch players who are holding the wand.
+| Control            | Description                     |
+|--------------------|---------------------------------|
+| Right click        | Moves or places the landing     |
+| Scroll             | Changes the height              |
+| F                  | Free direction or fixed target  |
+| Left click         | Saves                           |
+| Shift + left click | Cancels                         |
 
-### Sounds
+The path is **green** when it is clear, **yellow** when there are blocks in the way, and **red** when the landing is out of reach.
 
-Sounds are grouped by category, then by block, mob or item. Left click to choose, right click to listen. Search looks for a name typed in chat.
+### Free direction or fixed target
 
-### Particles
+- **Free direction:** Players fly in the direction they are moving, always for the same distance. The editor draws a ring where they can land. Players who stand still go straight up.
+- **Fixed target:** Every player lands on the same point. The editor draws the path to it.
 
-Each of the three places has its own particle, color, shape and amount. The particles on the blocks are hidden while the wand is in hand.
+A free direction with distance 0 is a trampoline.
 
-| Shape    | Particles                                          |
-|----------|----------------------------------------------------|
-| Square   | The line around the blocks                         |
-| Chase    | One or two lines that run around the blocks        |
-| Spiral   | One or two lines that rise around the blocks       |
-| Wave     | The line around the blocks, moving up and down     |
-| Circle   | A circle inside each block                         |
-| Fountain | Jets from the blocks                               |
-| Scatter  | Random points over the blocks                      |
+## Particles
 
-Square, chase, spiral and wave go around the whole pad or around each block. Chase is not available in flight.
+Styles are ready-made particles, such as Electric, Flame or Rainbow. To make your own, choose the particle, color, shape and amount for the blocks, the launch and the flight.
 
-Styles set all three at once. Pads keep a copy, so changes to a pad do not change its style. More styles can be added in `styles.yml`.
+| Shape    | Description                                |
+|----------|--------------------------------------------|
+| Square   | The outline of the blocks                  |
+| Chase    | Lines that run along the outline           |
+| Spiral   | Lines that rise around the blocks          |
+| Wave     | The outline, moving up and down            |
+| Circle   | A circle in each block                     |
+| Fountain | Jets from the blocks                       |
+| Scatter  | Random points over the blocks              |
+
+The particles on the blocks are hidden while you hold the wand.
+
+## Configuration
+
+| File         | Description                                                    |
+|--------------|----------------------------------------------------------------|
+| `config.yml` | Messages, wand, style of new pads, fall damage, launch actions |
+| `styles.yml` | Styles                                                         |
+| `menus.yml`  | Menus                                                          |
+| `pads.yml`   | Saved pads                                                     |
+
+Launch actions run on every launch: messages, titles, commands and more. They are documented [here](https://github.com/VulpineFriend87/Actions).
 
 ## Commands
 
-| Command        | Description                                     |
-|----------------|-------------------------------------------------|
-| `/slp`         | Shows plugin info                               |
-| `/slp wand`    | Gives the wand to create and edit pads          |
-| `/slp list`    | Opens the list of the pads                      |
-| `/slp reload`  | Reloads the configuration, the menus, the styles and the pads |
+| Command       | Description                         |
+|---------------|-------------------------------------|
+| `/slp`        | Shows plugin info                   |
+| `/slp wand`   | Gives the wand                      |
+| `/slp list`   | Opens the list of pads              |
+| `/slp reload` | Reloads all the files               |
 
 `/simplelaunchpads` works too.
 
 ## Permissions
 
-| Permission                        | Description                                         |
-|-----------------------------------|-----------------------------------------------------|
-| `simplelaunchpads.admin`          | Grants all SimpleLaunchPads permissions             |
-| `simplelaunchpads.edit`           | Allows using the wand, `/slp wand` and `/slp list`  |
-| `simplelaunchpads.command.reload` | Allows using `/slp reload`                          |
-| `simplelaunchpads.pad.<id>`       | Allows using a pad that requires a permission       |
-| `simplelaunchpads.notify`         | Shows available updates on join                     |
+| Permission                        | Description                                  |
+|-----------------------------------|----------------------------------------------|
+| `simplelaunchpads.admin`          | Grants all SimpleLaunchPads permissions      |
+| `simplelaunchpads.edit`           | Allows creating and editing pads             |
+| `simplelaunchpads.command.reload` | Allows using `/slp reload`                   |
+| `simplelaunchpads.pad.<id>`       | Allows using a restricted pad                |
+| `simplelaunchpads.notify`         | Shows available updates on join              |
 
 ## Requirements
 
-- [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) (optional for placeholder support)
+- Paper 1.21 or newer, Purpur or Folia
+- Java 21 or newer
+- [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) (optional, for placeholders in launch actions)
 
 ## Support & Documentation
 
