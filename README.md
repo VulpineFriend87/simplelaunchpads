@@ -50,7 +50,7 @@ Each saved pad has its own color, the same for its outline, its path and its lan
 
 | Color     | Meaning                                    |
 |-----------|--------------------------------------------|
-| Green     | Ready                                      |
+| Green     | The landing can be placed                  |
 | Yellow    | Blocks in the way                          |
 | Red       | Out of reach, also for saved pads          |
 

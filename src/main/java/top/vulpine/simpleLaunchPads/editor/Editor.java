@@ -248,7 +248,7 @@ public class Editor {
         Config.Messages messages = plugin.getConfiguration().messages;
         boolean free = aim.getDirection() == Direction.MOVEMENT;
         Color color = READY;
-        String status = messages.statusReady;
+        String status = messages.statusDistance;
 
         if (!reachable) {
             color = OUT_OF_REACH;

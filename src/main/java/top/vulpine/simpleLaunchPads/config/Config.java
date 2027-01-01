@@ -130,12 +130,12 @@ public class Config extends OkaeriConfig {
         public String selecting = "<green>Blocks %blocks% <dark_gray>| <gray>Hold: <white>add blocks <dark_gray>| <gray>Release: <white>editor <dark_gray>| <gray>Shift + left click: <white>cancel";
 
         @Comment("Shown above the hotbar while editing a free direction")
-        @Comment("Placeholders: %distance%, %height%, %action%")
+        @Comment("Placeholders: %status%, %distance%, %height%, %action%")
         @CustomKey("editing_free")
-        public String editingFree = "<gray>Distance <white>%distance% <dark_gray>| <gray>Right click: <white>%action% <dark_gray>| <gray>Scroll: <white>height %height% <dark_gray>| <gray>F: <white>fixed target <dark_gray>| <gray>Left click: <white>save <dark_gray>| <gray>Shift + left click: <white>cancel";
+        public String editingFree = "%status% <dark_gray>| <gray>Right click: <white>%action% <dark_gray>| <gray>Scroll: <white>height %height% <dark_gray>| <gray>F: <white>fixed target <dark_gray>| <gray>Left click: <white>save <dark_gray>| <gray>Shift + left click: <white>cancel";
 
         @Comment("Shown above the hotbar while editing a fixed target")
-        @Comment("Placeholders: %distance%, %height%, %status%, %action%")
+        @Comment("Placeholders: %status%, %distance%, %height%, %action%")
         @CustomKey("editing_target")
         public String editingTarget = "%status% <dark_gray>| <gray>Right click: <white>%action% <dark_gray>| <gray>Scroll: <white>height %height% <dark_gray>| <gray>F: <white>free <dark_gray>| <gray>Left click: <white>save <dark_gray>| <gray>Shift + left click: <white>cancel";
 
@@ -147,8 +147,9 @@ public class Config extends OkaeriConfig {
         @CustomKey("action_place")
         public String actionPlace = "place";
 
-        @CustomKey("status_ready")
-        public String statusReady = "<green>Ready";
+        @Comment("%status% without problems")
+        @CustomKey("status_distance")
+        public String statusDistance = "<gray>Distance <white>%distance%";
 
         @CustomKey("status_blocked")
         public String statusBlocked = "<yellow>Blocks in the way";
