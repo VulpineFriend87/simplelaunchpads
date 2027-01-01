@@ -34,14 +34,13 @@ class TrajectoryTest {
     }
 
     @Test
-    @DisplayName("a target out of reach is reported and the path falls short")
+    @DisplayName("a target out of reach is reported")
     void tooFar() {
 
         Trajectory far = Trajectory.solve(new Vector(80, 0, 0), 5);
-        List<Vector> points = far.points();
 
         assertFalse(far.isReachable());
-        assertTrue(points.get(points.size() - 1).getX() < 80);
+        assertTrue(far.push(0.6).length() < Trajectory.MAX_SPEED + 2);
         assertFalse(Trajectory.solve(new Vector(0, 50, 0), 30).isReachable());
     }
 

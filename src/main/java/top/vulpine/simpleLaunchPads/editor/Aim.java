@@ -33,9 +33,6 @@ public class Aim {
 
     private static final double NEW_HEIGHT = 4;
 
-    /** Farther than any height reaches, in blocks. */
-    private static final double MAX_DISTANCE = 60;
-
     private final Pad pad;
 
     private final Location start;
@@ -202,7 +199,7 @@ public class Aim {
             point = eyes.toVector().add(eyes.getDirection().multiply(ahead));
         }
 
-        this.distance = Math.min(MAX_DISTANCE,
+        this.distance = Math.min(VIEW_DISTANCE,
                 Math.round(Math.hypot(point.getX() - start.getX(), point.getZ() - start.getZ())));
 
         solve();
@@ -246,12 +243,6 @@ public class Aim {
 
             this.height = Math.min(height, maxHeight(0));
             this.trajectory = FreeDirection.solve(new Vector(distance, 0, 0), height);
-
-            while (!trajectory.isReachable() && distance > 0) {
-                this.distance = Math.max(0, Math.ceil(distance) - 1);
-                this.trajectory = FreeDirection.solve(new Vector(distance, 0, 0), height);
-            }
-
             this.blocked = false;
             return;
         }
@@ -362,6 +353,10 @@ public class Aim {
 
     public Location getStart() {
         return start;
+    }
+
+    public Location getLanding() {
+        return landing.toLocation(start.getWorld());
     }
 
     public Trajectory getTrajectory() {

@@ -269,8 +269,8 @@ public class Editor {
             }
 
         } else {
-            ArcRenderer.arc(player, aim.getStart(), aim.getTrajectory().points(), color, ArcRenderer.FINE,
-                    draw * DRAW_TICKS);
+            ArcRenderer.arc(player, aim.getStart(), aim.getTrajectory().points(), aim.getLanding(), color,
+                    reachable && !moved ? ArcRenderer.FINE : ArcRenderer.COARSE, draw * DRAW_TICKS);
         }
 
         outline(player, pad.getPositions(), color, draw);
@@ -384,8 +384,8 @@ public class Editor {
 
             Trajectory trajectory = pad.launch(start, new Vector());
 
-            ArcRenderer.arc(player, start, trajectory.points(), trajectory.isReachable() ? color : OUT_OF_REACH,
-                    spacing, draw * DRAW_TICKS);
+            ArcRenderer.arc(player, start, trajectory.points(), pad.target.in(player.getWorld()),
+                    trajectory.isReachable() ? color : OUT_OF_REACH, spacing, draw * DRAW_TICKS);
 
         } else if (canUpdate || ring(player, pad).isReady()) {
 

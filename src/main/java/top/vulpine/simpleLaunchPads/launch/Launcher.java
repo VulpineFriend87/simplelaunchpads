@@ -146,7 +146,10 @@ public class Launcher {
 
         if (trajectory.needsGlide(slipperiness)) {
             glide(player, trajectory);
-            flights.put(player.getUniqueId(), new Flight(end(start, trajectory), player.getVelocity().getY()));
+
+            if (trajectory.isReachable()) {
+                flights.put(player.getUniqueId(), new Flight(end(start, trajectory), player.getVelocity().getY()));
+            }
         }
 
         playSound(player, soundOf(pad));

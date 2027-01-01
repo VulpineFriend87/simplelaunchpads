@@ -50,15 +50,15 @@ public final class ArcRenderer {
      * @param player who sees it
      * @param start where the arc starts
      * @param points the path, relative to the start
+     * @param end where it lands
      * @param color its color
      * @param spacing the distance between its dots
      * @param time the current tick, for what moves
      */
-    public static void arc(Player player, Location start, List<Vector> points, Color color, double spacing, long time) {
+    public static void arc(Player player, Location start, List<Vector> points, Location end, Color color,
+                           double spacing, long time) {
 
         line(player, start, points, color, spacing, time);
-
-        Location end = start.clone().add(points.get(points.size() - 1));
 
         square(player, end, BLOCK, color);
         square(player, end, BLOCK * (1 + (double) (time % PULSE_TICKS) / PULSE_TICKS), color);

@@ -48,7 +48,7 @@ public final class Trajectory {
      *
      * @param offset the landing point, relative to the start
      * @param height blocks between the top of the arc and the higher of its two ends
-     * @return the path, which falls short if the point is out of reach
+     * @return the path, which players cannot follow if the point is out of reach
      */
     public static Trajectory solve(Vector offset, double height) {
 
@@ -60,7 +60,7 @@ public final class Trajectory {
         double forward = distance / travel(ticks);
 
         boolean reachable = top <= MAX_HEIGHT && forward <= MAX_SPEED;
-        double scale = distance == 0 ? 0 : Math.min(forward, MAX_SPEED) / distance;
+        double scale = distance == 0 ? 0 : forward / distance;
 
         return new Trajectory(new Vector(offset.getX() * scale, up, offset.getZ() * scale), ticks, reachable);
     }
@@ -104,7 +104,7 @@ public final class Trajectory {
     public Vector glide(int tick) {
 
         double left = speed() * travel(ticks) - MAX_SPEED;
-        double forward = left / travel(ticks - 1);
+        double forward = Math.min(left / travel(ticks - 1), MAX_SPEED);
         double up = fall(velocity.getY());
 
         for (int i = 1; i < tick; i++) {

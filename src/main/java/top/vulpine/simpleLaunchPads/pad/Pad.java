@@ -61,6 +61,14 @@ public class Pad extends OkaeriConfig {
         @CustomKey("z")
         public double z;
 
+        /**
+         * @param world the world of the pad
+         * @return the target
+         */
+        public Location in(World world) {
+            return new Location(world, x, y, z);
+        }
+
     }
 
     public static Pad at(List<Position> positions) {
