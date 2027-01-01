@@ -25,6 +25,8 @@ SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it wi
 
 ![Creating a pad](images/create.webp)
 
+![Selecting more than one block](images/blocks.webp)
+
 ## Edit a pad
 
 Right click a pad with the wand to bring up its menu, or use `/slp list` from anywhere to bring up the list.
