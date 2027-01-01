@@ -10,6 +10,9 @@ SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it wi
 - **Any Block:** pressure plates, slime, slabs or any other block. A pad can have more than one.
 - **Free Direction or Fixed Target:** SLP can launch the players in the direction that they are heading or can launch them to a fixed target independently of where they are heading.
 - **Accurate Landings:** can get to any point up to 96 blocks away.
+
+  ![Accurate landings](images/precision.webp)
+
 - **No Fall Damage:** you land just fine after every launch.
 - **Sounds & Particles:** all the sounds and particles in the game are usable.
 - **Permissions:** a pad can be used without permissions or be restricted.
