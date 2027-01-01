@@ -45,6 +45,18 @@ class TrajectoryTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"0,1", "0,10", "5,3", "-8,2"})
+    @DisplayName("the reach is the longest distance of a height")
+    void reach(double rise, double height) {
+
+        double reach = Trajectory.reach(rise, height);
+
+        assertTrue(Trajectory.solve(new Vector(reach - 0.01, rise, 0), height).isReachable());
+        assertFalse(Trajectory.solve(new Vector(reach + 0.01, rise, 0), height).isReachable());
+        assertEquals(0, Trajectory.reach(Trajectory.MAX_HEIGHT, 1));
+    }
+
+    @ParameterizedTest
     @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "30,0,10,8,0.6", "38,0,0,10,0.6", "0,0,0,5,0.6"})
     @DisplayName("players land on the target from the air and from the ground")
     void push(double x, double y, double z, double height, double slipperiness) {
