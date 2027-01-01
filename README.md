@@ -32,6 +32,8 @@ SimpleLaunchPads adds launch pads to your Minecraft server, with a live in-game 
 | Left click         | Saves and leaves the editor                 |
 | Shift + left click | Cancels the changes and leaves the editor   |
 
+Shift cancels while the right click is held.
+
 With a free direction, players go where they were moving. The ring shows where they land, the line shows how high they go. Players who stand still are launched straight up. With distance 0 the pad is a trampoline.
 
 ## Editing a pad

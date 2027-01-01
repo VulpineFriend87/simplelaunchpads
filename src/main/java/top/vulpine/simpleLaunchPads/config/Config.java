@@ -127,7 +127,7 @@ public class Config extends OkaeriConfig {
         @Comment("Shown above the hotbar while holding right click on a new pad")
         @Comment("Placeholders: %blocks%")
         @CustomKey("selecting")
-        public String selecting = "<green>Blocks %blocks% <dark_gray>| <gray>Hold: <white>add blocks <dark_gray>| <gray>Release: <white>editor";
+        public String selecting = "<green>Blocks %blocks% <dark_gray>| <gray>Hold: <white>add blocks <dark_gray>| <gray>Release: <white>editor <dark_gray>| <gray>Shift: <white>cancel";
 
         @Comment("Shown above the hotbar while editing a free direction")
         @Comment("Placeholders: %status%, %distance%, %height%, %action%")
@@ -186,7 +186,7 @@ public class Config extends OkaeriConfig {
         @Comment("Shown above the hotbar while holding right click to add blocks to a pad")
         @Comment("Placeholders: %blocks%")
         @CustomKey("adding_blocks")
-        public String addingBlocks = "<green>Blocks %blocks% <dark_gray>| <gray>Hold: <white>add blocks <dark_gray>| <gray>Release: <white>save";
+        public String addingBlocks = "<green>Blocks %blocks% <dark_gray>| <gray>Hold: <white>add blocks <dark_gray>| <gray>Release: <white>save <dark_gray>| <gray>Shift: <white>cancel";
 
         @CustomKey("blocks_done")
         public String blocksDone = "<green>Blocks saved";

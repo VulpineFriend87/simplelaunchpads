@@ -13,6 +13,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import top.vulpine.commons.text.Colorize;
 import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
@@ -64,6 +65,13 @@ public class WandListener implements Listener {
     @EventHandler
     public void onRelease(PlayerStopUsingItemEvent event) {
         plugin.getEditor().release(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+        if (event.isSneaking()) {
+            plugin.getEditor().sneak(event.getPlayer());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

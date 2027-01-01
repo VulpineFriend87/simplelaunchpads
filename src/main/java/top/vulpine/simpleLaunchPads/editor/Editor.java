@@ -57,6 +57,9 @@ public class Editor {
     /** The longest pause between two clicks of a button that is being held down. */
     private static final long HELD_CLICK = TimeUnit.MILLISECONDS.toNanos(350);
 
+    /** How long after a right click a left click can be its own. */
+    private static final long OWN_CLICK = TimeUnit.MILLISECONDS.toNanos(100);
+
     /** How long a notice stays above the hotbar. */
     private static final long NOTICE = TimeUnit.MILLISECONDS.toNanos(1500);
 
@@ -174,6 +177,19 @@ public class Editor {
             paint(player, selection);
             clicks.remove(player.getUniqueId());
             finishSelection(player, selection);
+        }
+    }
+
+    /**
+     * Cancels the selection of a player who starts sneaking. The client sends no left clicks while an item is in use.
+     *
+     * @param player the player
+     */
+    public void sneak(Player player) {
+        if (selections.containsKey(player.getUniqueId())) {
+            // The rest of the hold would start a new selection.
+            clicks.put(player.getUniqueId(), System.nanoTime());
+            cancel(player);
         }
     }
 
@@ -704,7 +720,7 @@ public class Editor {
 
         // Some right clicks are followed by a left click of their own.
         boolean own = selection == null
-                ? last != null && System.nanoTime() - last < HELD_CLICK
+                ? last != null && System.nanoTime() - last < OWN_CLICK
                 : selection.isNew();
 
         if (own) {
