@@ -116,7 +116,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
             return;
         }
 
-        Colorize.init(Dialect.LEGACY);
+        Colorize.init(Dialect.MODERN);
         Logger.builder().logger(getComponentLogger()).build();
         this.started = true;
 
