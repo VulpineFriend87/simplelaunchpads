@@ -118,7 +118,7 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Left click: <white>+0.1",
                     "<gray>Right click: <white>-0.1"));
 
-    @Comment("Placeholders: %title%, %page%, %pages%. Of 'group': %name%, %icon%, %sounds%. Of 'sound': %name%")
+    @Comment("Placeholders: %title%, %page%, %pages%. Of 'group': %name%, %icon%, %sounds%. Of 'sound' and 'chosen': %name%, %icon%")
     @CustomKey("sound_list")
     public MenuConfig soundList = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
                     "sssssssss",
@@ -131,11 +131,11 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Sounds: <white>%sounds%",
                     "",
                     "<gray>Click: <white>open"))
-            .look("sound", MenuItem.of("NOTE_BLOCK").name("<aqua>%name%").lore(
-                    "<gray>Left click: <white>listen",
-                    "<gray>Right click: <white>choose"))
-            .look("chosen", MenuItem.of("JUKEBOX").name("<green>%name%").glow().lore(
-                    "<gray>Left click: <white>listen"))
+            .look("sound", MenuItem.of("%icon%").name("<aqua>%name%").lore(
+                    "<gray>Left click: <white>choose",
+                    "<gray>Right click: <white>listen"))
+            .look("chosen", MenuItem.of("%icon%").name("<green>%name%").glow().lore(
+                    "<gray>Right click: <white>listen"))
             .look("empty", MenuItem.of("BARRIER").name("<red>No sounds"));
 
     @Comment("Placeholders: %pad%. Of 'O', 'L' and 'T': %particle%, %color%, %shape%, %amount%, %icon%")

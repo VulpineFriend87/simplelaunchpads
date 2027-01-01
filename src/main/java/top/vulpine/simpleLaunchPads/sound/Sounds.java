@@ -1,7 +1,6 @@
 package top.vulpine.simpleLaunchPads.sound;
 
 import org.bukkit.Keyed;
-import org.bukkit.Material;
 import org.bukkit.Registry;
 import top.vulpine.simpleLaunchPads.util.Names;
 
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -43,13 +41,15 @@ public final class Sounds {
 
         String name();
 
+        String icon();
+
     }
 
     /**
      * The sounds of a block, a mob or an item.
      *
      * @param name its name
-     * @param icon the material it looks like, or null
+     * @param icon the material it looks like
      * @param sounds its sounds
      */
     public record Group(String name, String icon, List<Single> sounds) implements Entry {
@@ -58,8 +58,14 @@ public final class Sounds {
     /**
      * @param key the key of the sound
      * @param name its name
+     * @param icon the material it looks like
      */
-    public record Single(String key, String name) implements Entry {
+    public record Single(String key, String name, String icon) implements Entry {
+
+        public static Single of(String key) {
+            return new Single(key, nameOf(key), SoundIcons.of(pathOf(key)));
+        }
+
     }
 
     private final Map<Category, List<Entry>> byCategory = new EnumMap<>(Category.class);
@@ -85,7 +91,7 @@ public final class Sounds {
             groups.computeIfAbsent(Category.of(parts[0]), category -> new TreeMap<>())
                     .computeIfAbsent(group, name -> new ArrayList<>())
                     .add(key);
-            all.add(new Single(key, nameOf(key)));
+            all.add(Single.of(key));
         }
 
         all.sort(Comparator.comparing(Single::name));
@@ -99,13 +105,14 @@ public final class Sounds {
         groups.forEach((group, keys) -> {
 
             if (keys.size() == 1) {
-                entries.add(new Single(keys.get(0), nameOf(keys.get(0))));
+                entries.add(Single.of(keys.get(0)));
                 return;
             }
 
-            entries.add(new Group(Names.of(group), iconOf(group), keys.stream()
+            entries.add(new Group(Names.of(group), SoundIcons.of(keys.get(0)), keys.stream()
                     .sorted()
-                    .map(key -> new Single(key, Names.of(key.substring(key.lastIndexOf(group) + group.length()))))
+                    .map(key -> new Single(key, Names.of(key.substring(key.indexOf(group) + group.length())),
+                            SoundIcons.of(key)))
                     .toList()));
         });
 
@@ -114,25 +121,20 @@ public final class Sounds {
         return entries;
     }
 
-    private static String iconOf(String group) {
-        return Stream.of(group + "_spawn_egg", group, group + "_block", group + "_planks")
-                .map(name -> Material.matchMaterial(name.toUpperCase(Locale.ROOT)))
-                .filter(material -> material != null && material.isItem() && !material.isAir())
-                .map(Material::name)
-                .findFirst()
-                .orElse(null);
-    }
-
     /**
      * @param key the key of a sound
      * @return its name, without the category
      */
     public static String nameOf(String key) {
 
-        String path = key.startsWith(NAMESPACE) ? key.substring(NAMESPACE.length()) : key;
+        String path = pathOf(key);
         int dot = path.indexOf('.');
 
         return Names.of(path.startsWith("music_disc.") || path.contains(":") ? path : path.substring(dot + 1));
+    }
+
+    private static String pathOf(String key) {
+        return key.startsWith(NAMESPACE) ? key.substring(NAMESPACE.length()) : key;
     }
 
     public List<Entry> in(Category category) {

@@ -18,8 +18,6 @@ import java.util.List;
  */
 public final class SoundListMenu extends MenuView<SoundListMenu.Listing> {
 
-    private static final String DEFAULT_ICON = "NOTE_BLOCK";
-
     private final SimpleLaunchPads plugin;
 
     /**
@@ -50,7 +48,7 @@ public final class SoundListMenu extends MenuView<SoundListMenu.Listing> {
     private Button group(Canvas canvas, Sounds.Group group, Pad pad) {
         return canvas.button("group", Placeholders.create()
                         .set("name", group.name())
-                        .set("icon", group.icon() == null ? DEFAULT_ICON : group.icon())
+                        .set("icon", group.icon())
                         .set("sounds", group.sounds().size()))
                 .onClick(click -> plugin.getMenus().open(click.player(), this,
                         new Listing(pad, group.name(), group.sounds())));
@@ -58,7 +56,8 @@ public final class SoundListMenu extends MenuView<SoundListMenu.Listing> {
 
     private Button sound(Canvas canvas, Sounds.Single sound, Pad pad) {
         return canvas.button(sound.key().equals(pad.sound) ? "chosen" : "sound", Placeholders.create()
-                        .set("name", sound.name()))
+                        .set("name", sound.name())
+                        .set("icon", sound.icon()))
                 .onClick(click -> click(click, sound, pad));
     }
 
@@ -69,6 +68,8 @@ public final class SoundListMenu extends MenuView<SoundListMenu.Listing> {
         plugin.getSound().preview(player, sound.key(), pad);
 
         if (click.right()) {
+            plugin.getFeedback().mute(player);
+        } else {
             pad.sound = sound.key();
             plugin.getPads().update(pad);
             plugin.getMenus().refresh(player);

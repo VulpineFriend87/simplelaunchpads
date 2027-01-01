@@ -52,17 +52,21 @@ public final class SoundMenu extends MenuView<Pad> {
 
         canvas.fill('c', categories, category -> category(canvas, category, pad));
 
-        PadMenu.draw(canvas, 'C', "C", click ->
-                plugin.getSound().preview(click.player(), plugin.getSound().of(pad), pad));
+        PadMenu.draw(canvas, 'C', "C", click -> {
+            plugin.getSound().preview(click.player(), plugin.getSound().of(pad), pad);
+            plugin.getFeedback().mute(click.player());
+        });
         PadMenu.draw(canvas, 'D', "D", click -> set(click.player(), pad, LaunchSound.DEFAULT));
         PadMenu.draw(canvas, 'N', "N", click -> set(click.player(), pad, LaunchSound.NONE));
         PadMenu.draw(canvas, 'F', "F", click -> search(click.player(), pad));
         PadMenu.draw(canvas, 'V', "V", click -> {
             pad.volume = step(pad.volume, click, MIN_VOLUME, MAX_VOLUME);
+            plugin.getFeedback().value(click.player(), pad.volume, MIN_VOLUME, MAX_VOLUME, click.right());
             save(click.player(), pad);
         });
         PadMenu.draw(canvas, 'P', "P", click -> {
             pad.pitch = step(pad.pitch, click, MIN_PITCH, MAX_PITCH);
+            plugin.getFeedback().value(click.player(), pad.pitch, MIN_PITCH, MAX_PITCH, click.right());
             save(click.player(), pad);
         });
     }
@@ -80,7 +84,7 @@ public final class SoundMenu extends MenuView<Pad> {
 
     private List<Sounds.Entry> suggested() {
         return plugin.getConfiguration().launch.sounds.stream()
-                .<Sounds.Entry>map(key -> new Sounds.Single(key, Sounds.nameOf(key)))
+                .<Sounds.Entry>map(Sounds.Single::of)
                 .toList();
     }
 
