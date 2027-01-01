@@ -78,6 +78,8 @@ public class Launcher {
         movements.put(player.getUniqueId(), new Movement(
                 length < MOVING ? new Vector() : heading.multiply(1 / length), to.getY() < from.getY()));
 
+        plugin.getEffects().move(player, from, to);
+
         Flight flight = flights.get(player.getUniqueId());
 
         if (flight != null && flight.move(from, to)) {
@@ -147,6 +149,7 @@ public class Launcher {
         }
 
         plugin.getSound().launch(player, pad);
+        plugin.getEffects().launch(player, pad);
         plugin.getActions().run(player, plugin.getConfiguration().launch.actions,
                 Map.of("pad", String.valueOf(pad.id)));
 
@@ -201,11 +204,16 @@ public class Launcher {
         Long time = launched.get(id);
 
         if (time != null && !isCoolingDown(player)) {
-            plugin.getScheduler().runAtEntityLater(player, () -> launched.remove(id, time), 1L);
+            plugin.getScheduler().runAtEntityLater(player, () -> {
+                if (launched.remove(id, time)) {
+                    plugin.getEffects().stop(player);
+                }
+            }, 1L);
         }
     }
 
     public void forget(Player player) {
+        plugin.getEffects().stop(player);
         launched.remove(player.getUniqueId());
         movements.remove(player.getUniqueId());
         flights.remove(player.getUniqueId());

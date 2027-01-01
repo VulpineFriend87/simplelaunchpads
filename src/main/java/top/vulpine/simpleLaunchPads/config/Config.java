@@ -32,6 +32,10 @@ public class Config extends OkaeriConfig {
         @CustomKey("prevent_fall_damage")
         public boolean preventFallDamage = true;
 
+        @Comment("Particles of new pads, from styles.yml. Leave empty for none")
+        @CustomKey("style")
+        public String style = "cloud";
+
         @Comment("Sounds in the 'Suggested' category. The first one is the default of every pad")
         @CustomKey("sounds")
         public List<String> sounds = new ArrayList<>(List.of(
@@ -118,6 +122,12 @@ public class Config extends OkaeriConfig {
         @CustomKey("type_search")
         public String typeSearch = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <white>Type a name in chat to search. <gray>Type <white>cancel<gray> to go back.";
 
+        @CustomKey("type_color")
+        public String typeColor = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <white>Type a color in chat, such as #55FFFF. <gray>Type <white>cancel<gray> to go back.";
+
+        @CustomKey("invalid_color")
+        public String invalidColor = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <red>Invalid color.";
+
         @CustomKey("menu_failed")
         public String menuFailed = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <red>The menu could not be opened. Check the console.";
 
@@ -166,6 +176,15 @@ public class Config extends OkaeriConfig {
 
         @CustomKey("direction_target")
         public String directionTarget = "fixed target";
+
+        @CustomKey("place_block")
+        public String placeBlock = "Blocks";
+
+        @CustomKey("place_launch")
+        public String placeLaunch = "Launch";
+
+        @CustomKey("place_flight")
+        public String placeFlight = "Flight";
 
         @CustomKey("aim_cancelled")
         public String aimCancelled = "<red>Cancelled";

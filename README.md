@@ -12,7 +12,7 @@ SimpleLaunchPads adds launch pads to your Minecraft server, with a live in-game 
 - **Multi-Block Pads:** Any number of blocks side by side in one pad.
 - **Velocity Based:** Vanilla physics. Players can steer in the air.
 - **No Fall Damage:** Players land safely after a launch.
-- **Per-Pad Settings:** Direction, blocks, sound and permission for each pad, in a menu.
+- **Per-Pad Settings:** Direction, blocks, sound, particles and permission for each pad, in a menu.
 - **Customizable Actions:** Messages, titles, commands and more on every launch, via `config.yml`.
 - **Placeholder Support:** Integrates with PlaceholderAPI.
 - **Folia Support:** Works on Paper, Purpur and Folia.
@@ -45,6 +45,7 @@ Right click a pad with the wand to open its settings.
 | Editor     | Changes the direction, the distance, the height or the target              |
 | Blocks     | Hold right click over blocks next to the pad to add them, right click its blocks to remove them |
 | Sound      | Any sound of the game, its volume and its pitch                            |
+| Particles  | On the blocks, at the launch and in flight                                 |
 | Permission | Public, or restricted to `simplelaunchpads.pad.<id>`                       |
 | Delete     | Shift + click to delete the pad                                            |
 
@@ -62,6 +63,12 @@ Pads do not launch players who are holding the wand.
 
 Sounds are grouped by category, then by block, mob or item. Left click to listen, right click to choose. Search looks for a name typed in chat.
 
+### Particles
+
+Each of the three places has its own particle, color, shape and amount. The shapes are square, circle, spiral, wave, fountain and scatter.
+
+Styles set all three at once. Pads keep a copy, so changes to a pad do not change its style. More styles can be added in `styles.yml`.
+
 ## Commands
 
 | Command        | Description                                     |
@@ -69,7 +76,7 @@ Sounds are grouped by category, then by block, mob or item. Left click to listen
 | `/slp`         | Shows plugin info                               |
 | `/slp wand`    | Gives the wand to create and edit pads          |
 | `/slp list`    | Opens the list of the pads                      |
-| `/slp reload`  | Reloads the configuration, the menus and the pads |
+| `/slp reload`  | Reloads the configuration, the menus, the styles and the pads |
 
 `/simplelaunchpads` works too.
 

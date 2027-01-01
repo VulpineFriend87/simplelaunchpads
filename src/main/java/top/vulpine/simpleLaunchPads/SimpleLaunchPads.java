@@ -28,16 +28,23 @@ import top.vulpine.simpleLaunchPads.command.annotation.RequiresPermission;
 import top.vulpine.simpleLaunchPads.command.exception.ExceptionHandler;
 import top.vulpine.simpleLaunchPads.config.Config;
 import top.vulpine.simpleLaunchPads.config.MenusFile;
+import top.vulpine.simpleLaunchPads.config.StylesFile;
 import top.vulpine.simpleLaunchPads.editor.Editor;
 import top.vulpine.simpleLaunchPads.editor.Feedback;
 import top.vulpine.simpleLaunchPads.editor.Wand;
+import top.vulpine.simpleLaunchPads.effect.EffectPlayer;
 import top.vulpine.simpleLaunchPads.launch.Launcher;
 import top.vulpine.simpleLaunchPads.listener.LaunchListener;
 import top.vulpine.simpleLaunchPads.listener.WandListener;
+import top.vulpine.simpleLaunchPads.menu.ColorMenu;
+import top.vulpine.simpleLaunchPads.menu.EffectMenu;
+import top.vulpine.simpleLaunchPads.menu.EffectsMenu;
 import top.vulpine.simpleLaunchPads.menu.PadMenu;
 import top.vulpine.simpleLaunchPads.menu.PadsMenu;
+import top.vulpine.simpleLaunchPads.menu.ParticleMenu;
 import top.vulpine.simpleLaunchPads.menu.SoundListMenu;
 import top.vulpine.simpleLaunchPads.menu.SoundMenu;
+import top.vulpine.simpleLaunchPads.menu.StyleMenu;
 import top.vulpine.simpleLaunchPads.pad.PadManager;
 import top.vulpine.simpleLaunchPads.sound.LaunchSound;
 import top.vulpine.simpleLaunchPads.sound.Sounds;
@@ -55,6 +62,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
 
     private Config configuration;
     private MenusFile menusFile;
+    private StylesFile styles;
 
     private ActionRegistry registry;
     private ActionRunner actions;
@@ -65,6 +73,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
     private Launcher launcher;
     private LaunchSound sound;
     private Sounds sounds;
+    private EffectPlayer effects;
     private Wand wand;
     private Feedback feedback;
     private Editor editor;
@@ -74,6 +83,11 @@ public final class SimpleLaunchPads extends JavaPlugin {
     private PadMenu padMenu;
     private SoundMenu soundMenu;
     private SoundListMenu soundListMenu;
+    private EffectsMenu effectsMenu;
+    private EffectMenu effectMenu;
+    private ParticleMenu particleMenu;
+    private ColorMenu colorMenu;
+    private StyleMenu styleMenu;
 
     private static final String MODRINTH = "https://modrinth.com/plugin/simplelaunchpads";
 
@@ -148,6 +162,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
         launcher = new Launcher(this);
         sound = new LaunchSound(this);
         sounds = new Sounds();
+        effects = new EffectPlayer(this);
         wand = new Wand(this);
         feedback = new Feedback(this);
         editor = new Editor(this);
@@ -156,6 +171,11 @@ public final class SimpleLaunchPads extends JavaPlugin {
         padMenu = new PadMenu(this);
         soundMenu = new SoundMenu(this);
         soundListMenu = new SoundListMenu(this);
+        effectsMenu = new EffectsMenu(this);
+        effectMenu = new EffectMenu(this);
+        particleMenu = new ParticleMenu(this);
+        colorMenu = new ColorMenu(this);
+        styleMenu = new StyleMenu(this);
         menus.shared(() -> menusFile.shared)
                 .sequences(() -> sequences)
                 .onFailure(player -> player.sendMessage(Colorize.color(configuration.messages.menuFailed)))
@@ -217,13 +237,15 @@ public final class SimpleLaunchPads extends JavaPlugin {
         Config config = read(Config.class, "config.yml");
         MenusFile menusConfig = read(MenusFile.class, "menus.yml");
 
+        StylesFile stylesFile = read(StylesFile.class, "styles.yml");
 
-        if (config == null || menusConfig == null) {
+        if (config == null || menusConfig == null || stylesFile == null) {
             return false;
         }
 
         this.configuration = config;
         this.menusFile = menusConfig;
+        this.styles = stylesFile;
 
         Logger.setLevel(configuration.logLevel);
 

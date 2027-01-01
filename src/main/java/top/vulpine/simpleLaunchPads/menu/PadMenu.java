@@ -57,6 +57,7 @@ public final class PadMenu extends MenuView<Pad> {
             plugin.getEditor().changeBlocks(click.player(), pad);
         });
         draw(canvas, 'S', "S", click -> plugin.getMenus().open(click.player(), plugin.getSoundMenu(), pad));
+        draw(canvas, 'T', "T", click -> plugin.getMenus().open(click.player(), plugin.getEffectsMenu(), pad));
         draw(canvas, 'P', pad.permission ? "restricted" : "public", click -> togglePermission(click.player(), pad));
         draw(canvas, 'D', "D", click -> delete(click, pad));
     }

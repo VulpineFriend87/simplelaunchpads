@@ -6,6 +6,7 @@ import eu.okaeri.configs.annotation.Exclude;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.util.Vector;
+import top.vulpine.simpleLaunchPads.effect.Effects;
 import top.vulpine.simpleLaunchPads.launch.FreeDirection;
 import top.vulpine.simpleLaunchPads.launch.Trajectory;
 import top.vulpine.simpleLaunchPads.sound.LaunchSound;
@@ -53,6 +54,9 @@ public class Pad extends OkaeriConfig {
 
     @CustomKey("pitch")
     public float pitch = 1;
+
+    @CustomKey("effects")
+    public Effects effects = new Effects();
 
     @CustomKey("permission")
     public boolean permission = false;

@@ -49,7 +49,7 @@ public class MenusFile extends OkaeriConfig {
     @CustomKey("pad")
     public MenuConfig pad = MenuConfig.of("<dark_gray>Pad #%pad%",
                     "         ",
-                    "  EKSPD  ",
+                    " EKS TPD ",
                     "         ",
                     "####B####")
             .item('E', MenuItem.of("SPYGLASS").name("<aqua>Editor").lore(
@@ -66,6 +66,10 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Current: <white>%sound%",
                     "<gray>Volume: <white>%volume%",
                     "<gray>Pitch: <white>%pitch%",
+                    "",
+                    "<gray>Click: <white>change"))
+            .item('T', MenuItem.of("BLAZE_POWDER").name("<aqua>Particles").lore(
+                    "<gray>On the blocks, at the launch and in flight",
                     "",
                     "<gray>Click: <white>change"))
             .look("public", MenuItem.of("LIME_DYE").name("<aqua>Permission").lore(
@@ -134,8 +138,109 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Left click: <white>listen"))
             .look("empty", MenuItem.of("BARRIER").name("<red>No sounds"));
 
+    @Comment("Placeholders: %pad%. Of 'O', 'L' and 'T': %particle%, %color%, %shape%, %amount%, %icon%")
+    @CustomKey("particles")
+    public MenuConfig particles = MenuConfig.of("<dark_gray>Pad #%pad%: Particles",
+                    "         ",
+                    " O L T Y ",
+                    "         ",
+                    "###WB####")
+            .item('O', effect("LIGHT_WEIGHTED_PRESSURE_PLATE", "Blocks"))
+            .item('L', effect("FIREWORK_ROCKET", "Launch"))
+            .item('T', effect("FEATHER", "Flight"))
+            .item('Y', MenuItem.of("PAINTING").name("<aqua>Styles").lore(
+                    "<gray>Ready-made particles",
+                    "",
+                    "<gray>Click: <white>open"))
+            .item('W', MenuItem.of("ENDER_EYE").name("<aqua>Preview").lore(
+                    "<gray>Click: <white>show the launch"));
+
+    @Comment("Placeholders: %pad%, %place%, %particle%, %color%, %shape%, %amount%, %icon%")
+    @Comment("'C' is drawn as 'no_color' for particles without a color")
+    @CustomKey("effect")
+    public MenuConfig effect = MenuConfig.of("<dark_gray>Pad #%pad%: %place%",
+                    "         ",
+                    "  PCSAN  ",
+                    "         ",
+                    "####B####")
+            .item('P', MenuItem.of("%icon%").name("<aqua>Particle").lore(
+                    "<gray>Current: <white>%particle%",
+                    "",
+                    "<gray>Click: <white>change"))
+            .item('C', MenuItem.of("CYAN_DYE").name("<aqua>Color").lore(
+                    "<gray>Current: <white>%color%",
+                    "",
+                    "<gray>Click: <white>change"))
+            .look("no_color", MenuItem.of("GRAY_DYE").name("<gray>Color").lore(
+                    "<gray>Not available for this particle"))
+            .item('S', MenuItem.of("ENDER_EYE").name("<aqua>Shape").lore(
+                    "<gray>Current: <white>%shape%",
+                    "",
+                    "<gray>Left click: <white>next",
+                    "<gray>Right click: <white>previous"))
+            .item('A', MenuItem.of("GLOWSTONE_DUST").name("<aqua>Amount").lore(
+                    "<gray>Current: <white>%amount%",
+                    "",
+                    "<gray>Left click: <white>+1",
+                    "<gray>Right click: <white>-1"))
+            .item('N', MenuItem.of("BARRIER").name("<red>No particle").lore(
+                    "<gray>Click: <white>remove"));
+
+    @Comment("Placeholders: %title%, %page%, %pages%. Of 'particle' and 'chosen': %name%, %icon%")
+    @CustomKey("particle_list")
+    public MenuConfig particleList = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
+                    "ppppppppp",
+                    "ppppppppp",
+                    "ppppppppp",
+                    "ppppppppp",
+                    "ppppppppp",
+                    "<##FB###>")
+            .item('F', MenuItem.of("OAK_SIGN").name("<aqua>Search").lore(
+                    "<gray>Click: <white>type in chat"))
+            .look("particle", MenuItem.of("%icon%").name("<aqua>%name%").lore(
+                    "<gray>Click: <white>choose"))
+            .look("chosen", MenuItem.of("%icon%").name("<green>%name%").glow())
+            .look("empty", MenuItem.of("BARRIER").name("<red>No particles"));
+
+    @Comment("Placeholders: %place%, %color%. Of 'color' and 'chosen': %name%, %icon%, %tag%")
+    @CustomKey("colors")
+    public MenuConfig colors = MenuConfig.of("<dark_gray>%place%: Color",
+                    "ccccccccc",
+                    "cccccccRH",
+                    "####B####")
+            .look("color", MenuItem.of("%icon%").name("%tag%%name%").lore(
+                    "<gray>Click: <white>choose"))
+            .look("chosen", MenuItem.of("%icon%").name("%tag%%name%").glow())
+            .item('R', MenuItem.of("NETHER_STAR").name("<aqua>Rainbow").lore(
+                    "<gray>Click: <white>choose"))
+            .item('H', MenuItem.of("OAK_SIGN").name("<aqua>Custom").lore(
+                    "<gray>Current: <white>%color%",
+                    "",
+                    "<gray>Click: <white>type in chat"));
+
+    @Comment("Placeholders: %pad%, %page%, %pages%. Of 'style': %name%, %icon%")
+    @CustomKey("styles")
+    public MenuConfig styles = MenuConfig.of("<dark_gray>Pad #%pad%: Styles",
+                    "         ",
+                    "sssssssss",
+                    "         ",
+                    "<##NB###>")
+            .look("style", MenuItem.of("%icon%").name("<aqua>%name%").lore(
+                    "<gray>Click: <white>use"))
+            .item('N', MenuItem.of("GRAY_DYE").name("<aqua>None").lore(
+                    "<gray>Click: <white>remove the particles"));
+
     private static MenuItem.Builder category(String type, String name) {
         return MenuItem.of(type).name("<aqua>" + name).lore("<gray>Click: <white>open");
+    }
+
+    private static MenuItem.Builder effect(String type, String name) {
+        return MenuItem.of(type).name("<aqua>" + name).lore(
+                "<gray>Particle: <white>%particle%",
+                "<gray>Shape: <white>%shape%",
+                "<gray>Amount: <white>%amount%",
+                "",
+                "<gray>Click: <white>change");
     }
 
     private static Map<String, MenuItem> shared() {

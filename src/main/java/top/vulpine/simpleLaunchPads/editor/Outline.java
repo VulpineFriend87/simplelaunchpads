@@ -17,7 +17,7 @@ import java.util.function.ToDoubleFunction;
 /**
  * The line around a group of blocks.
  */
-final class Outline {
+public final class Outline {
 
     /** How many points there are on the side of a block. */
     static final int SIDE_POINTS = 5;
@@ -36,7 +36,7 @@ final class Outline {
      * @param height the height of the surface of a block
      * @return the points of the line, in the order of a walk around the blocks
      */
-    static List<Vector> of(Collection<Position> positions, ToDoubleFunction<Position> height) {
+    public static List<Vector> of(Collection<Position> positions, ToDoubleFunction<Position> height) {
 
         Map<Corner, Deque<Side>> sides = sidesOf(new HashSet<>(positions));
         List<Vector> points = new ArrayList<>();
