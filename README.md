@@ -4,14 +4,14 @@
 
 SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it will be launched in the direction they're moving (or to a fixed point). They're created and edited in-game via a custom editor.
 
-![Launch](images/launch.gif)
+![Launch](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/launch.gif)
 
 ## Features
 
 - **In-Game Editor:** see where the players will end up as you're building the pad.
 - **Any Block:** pressure plates, slime, slabs or any other block. A pad can have more than one.
 - **Free Direction or Fixed Target:** SLP can launch the players in the direction that they are heading or can launch them to a fixed target independently of where they are heading.
-- **Accurate Landings:** can get to any point up to 96 blocks away.<br>![Accurate landings](images/precision.webp)
+- **Accurate Landings:** can get to any point up to 96 blocks away.<br>![Accurate landings](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/precision.webp)
 - **No Fall Damage:** you land just fine after every launch.
 - **Sounds & Particles:** all the sounds and particles in the game are usable.
 - **Permissions:** a pad can be used without permissions or be restricted.
@@ -25,9 +25,9 @@ SimpleLaunchPads will turn any block into a launch pad. Anyone stepping on it wi
 4. Left click to save.
 5. Put the wand away and step on the pad.
 
-![Creating a pad](images/create.webp)
+![Creating a pad](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/create.webp)
 
-![Selecting more than one block](images/blocks.webp)
+![Selecting more than one block](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/blocks.webp)
 
 ## Edit a pad
 
@@ -35,7 +35,7 @@ Right click a pad with the wand to bring up its menu, or use `/slp list` from an
 
 You can change landing, the height and the direction in the editor, add or remove blocks, change the sound with its volume and pitch, change the particles on the blocks, the launch and the flight, delete the pad or restrict it to players with the `simplelaunchpads.pad.<id>` permission.
 
-![Editing a pad](images/edit.webp)
+![Editing a pad](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/edit.webp)
 
 ## Editor
 
@@ -43,20 +43,20 @@ Right click to move the landing with your crosshair and right click again to pla
 
 The path is **green** when it is clear, **yellow** when there are blocks in the way and **red** when the landing is out of reach.
 
-![Editor](images/editor.webp)
+![Editor](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/editor.webp)
 
 ### Free direction or fixed target
 
 - **Free direction:** players fly in the direction they're moving (always for the same distance). The editor draws a ring where they can land.
 - **Fixed target:** Every player ends up on the same spot. The editor draws the path to that spot.
 
-![Free direction](images/free.gif)
+![Free direction](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/free.gif)
 
-![Fixed target](images/target.gif)
+![Fixed target](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/target.gif)
 
 🤸 A free direction with distance 0 is a trampoline.
 
-![Trampoline](images/trampoline.gif)
+![Trampoline](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/trampoline.gif)
 
 ## Particles
 
@@ -64,7 +64,7 @@ Styles are pre-made particles (Electric, Flame or Rainbow). To create your own y
 
 The available shapes are square, chase, spiral, wave, circle, fountain and scatter.
 
-![Shapes](images/shapes.gif)
+![Shapes](https://github.com/VulpineFriend87/simplelaunchpads/raw/main/images/shapes.gif)
 
 ## Configuration
 
