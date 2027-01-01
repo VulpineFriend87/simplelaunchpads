@@ -49,8 +49,11 @@ public class Editor {
 
     private static final int NEARBY_LIMIT = 16;
 
+    /** How far blocks are outlined, in blocks. */
+    private static final double OUTLINE_RANGE = 96;
+
     /** How far from a pad a player can go while aiming it, in blocks. */
-    private static final double AIM_RANGE = 96;
+    private static final double AIM_RANGE = 3 * Trajectory.MAX_DISTANCE;
 
     private static final int REACH = 5;
 
@@ -319,8 +322,14 @@ public class Editor {
 
         Pad pad = aim.getPad();
 
-        if (isFar(player, pad.nearest(player.getLocation())) || isDeleted(pad)) {
+        if (isDeleted(pad)) {
             finish(player);
+            return;
+        }
+
+        if (isFar(player, pad.nearest(player.getLocation()), AIM_RANGE)) {
+            finish(player);
+            refuse(player, plugin.getConfiguration().messages.padTooFar);
             return;
         }
 
@@ -380,7 +389,7 @@ public class Editor {
 
     private void drawBlocks(Player player, Pad pad, long draw) {
 
-        if (isDeleted(pad) || isFar(player, pad.nearest(player.getLocation()))) {
+        if (isDeleted(pad) || isFar(player, pad.nearest(player.getLocation()), OUTLINE_RANGE)) {
             finish(player);
             return;
         }
@@ -509,14 +518,14 @@ public class Editor {
             return;
         }
 
-        List<Position> near = positions.stream().filter(position -> !isFar(player, position)).toList();
+        List<Position> near = positions.stream().filter(position -> !isFar(player, position, OUTLINE_RANGE)).toList();
 
         ArcRenderer.outline(player, Outline.of(near,
                 position -> Surface.of(position.block(player.getWorld())).getY()), color, draw * DRAW_TICKS);
     }
 
-    private static boolean isFar(Player player, Position position) {
-        return position.distanceSquared(player.getLocation()) > AIM_RANGE * AIM_RANGE;
+    private static boolean isFar(Player player, Position position, double range) {
+        return position.distanceSquared(player.getLocation()) > range * range;
     }
 
     /**
@@ -605,7 +614,7 @@ public class Editor {
         Config.Messages messages = plugin.getConfiguration().messages;
         boolean holding = plugin.getWand().isHeldBy(player);
 
-        if (holding && !isFar(player, pad.nearest(player.getLocation()))) {
+        if (holding && !isFar(player, pad.nearest(player.getLocation()), OUTLINE_RANGE)) {
             return true;
         }
 

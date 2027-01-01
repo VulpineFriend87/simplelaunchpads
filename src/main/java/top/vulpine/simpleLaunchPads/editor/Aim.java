@@ -1,5 +1,6 @@
 package top.vulpine.simpleLaunchPads.editor;
 
+import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -21,7 +22,8 @@ import java.util.List;
  */
 public class Aim {
 
-    private static final double VIEW_DISTANCE = Trajectory.MAX_DISTANCE;
+    /** How far the crosshair reaches, past the longest launch. */
+    private static final double VIEW_DISTANCE = 2 * Trajectory.MAX_DISTANCE;
 
     private static final double PLAYER_HEIGHT = 1.8;
 
@@ -285,10 +287,18 @@ public class Aim {
         return true;
     }
 
+    private static boolean isNear(Location location) {
+        return location.isChunkLoaded() && Bukkit.isOwnedByCurrentRegion(location);
+    }
+
     /** Whether the arc hits a block before the landing, at the feet or at the head of a player. */
     private boolean isBlocked(List<Vector> points) {
 
         World world = start.getWorld();
+
+        if (!isNear(start) || !isNear(getLanding())) {
+            return false;
+        }
 
         for (int i = 1; i < points.size(); i++) {
 
