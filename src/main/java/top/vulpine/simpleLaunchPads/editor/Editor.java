@@ -79,6 +79,9 @@ public class Editor {
 
     private final Map<UUID, Aim> aims = new ConcurrentHashMap<>();
 
+    /** The last problem of each player who is changing blocks. */
+    private final Map<UUID, Warning> warnings = new ConcurrentHashMap<>();
+
     private final Map<UUID, Change> changes = new ConcurrentHashMap<>();
 
     /** The pad each player is looking at. */
@@ -99,6 +102,9 @@ public class Editor {
      * A pad whose blocks a player is changing, with what it had before.
      */
     private record Change(Pad pad, List<Position> positions, Pad.Target target, double distance) {
+    }
+
+    private record Warning(String text, long time) {
     }
 
     public Editor(SimpleLaunchPads plugin) {
@@ -219,7 +225,7 @@ public class Editor {
         aim.follow(player);
 
         if (aim.isHeld() && !aim.place()) {
-            refuse(player, plugin.getConfiguration().messages.statusOutOfReach);
+            plugin.getFeedback().refuse(player);
             return false;
         }
 
@@ -235,14 +241,11 @@ public class Editor {
             return;
         }
 
-        boolean wasReachable = aim.getTrajectory().isReachable();
         boolean moved = aim.follow(player);
         boolean reachable = aim.getTrajectory().isReachable();
 
-        if (wasReachable && !reachable) {
-            plugin.getFeedback().refuse(player);
-        } else if (moved) {
-            plugin.getFeedback().move(player, aim.getDistance());
+        if (moved) {
+            plugin.getFeedback().move(player, aim.getDistance(), reachable);
         }
 
         Config.Messages messages = plugin.getConfiguration().messages;
@@ -262,9 +265,9 @@ public class Editor {
 
             LandingRing ring = ring(player, pad);
 
-            ring.update(aim.getStart(), aim.getDistance(), aim.getHeight());
+            boolean changed = ring.update(aim.getStart(), aim.getDistance(), aim.getHeight());
 
-            if (draw % RING_INTERVAL == 0) {
+            if (changed || draw % RING_INTERVAL == 0) {
                 ring.draw(player, color, ArcRenderer.FINE, draw * DRAW_TICKS);
             }
 
@@ -301,7 +304,12 @@ public class Editor {
             outline(player, List.of(Position.of(looking)), canAdd(pad, Position.of(looking)) ? READY : OUT_OF_REACH, draw);
         }
 
-        hint(player, plugin.getConfiguration().messages.changingBlocks
+        Config.Messages messages = plugin.getConfiguration().messages;
+        Warning warning = warnings.get(player.getUniqueId());
+        boolean warned = warning != null && System.nanoTime() - warning.time() < NOTICE;
+
+        hint(player, messages.changingBlocks
+                .replace("%status%", warned ? warning.text() : messages.statusBlocks)
                 .replace("%color%", PadColor.tag(pad))
                 .replace("%pad%", String.valueOf(pad.id))
                 .replace("%blocks%", String.valueOf(pad.getPositions().size())));
@@ -533,9 +541,9 @@ public class Editor {
             List<Position> left = pad.getPositions().stream().filter(other -> !other.equals(position)).toList();
 
             if (left.isEmpty()) {
-                refuse(player, messages.lastBlock);
+                warn(player, messages.lastBlock);
             } else if (Blocks.group(left.get(0), left).size() != left.size()) {
-                refuse(player, messages.splitBlocks);
+                warn(player, messages.splitBlocks);
             } else {
                 pads.removeBlock(pad, position);
                 plugin.getFeedback().remove(player);
@@ -545,8 +553,14 @@ public class Editor {
             selections.put(player.getUniqueId(), new Selection(pads, block, pad.getPositions()));
             plugin.getFeedback().select(player);
         } else {
-            refuse(player, owner == null ? messages.notAdjacent : messages.otherPad);
+            warn(player, owner == null ? messages.notAdjacent : messages.otherPad);
         }
+    }
+
+    /** Shows a problem in place of the number of blocks. */
+    private void warn(Player player, String text) {
+        warnings.put(player.getUniqueId(), new Warning(text, System.nanoTime()));
+        plugin.getFeedback().refuse(player);
     }
 
     private void refuse(Player player, String text) {
@@ -700,7 +714,7 @@ public class Editor {
         }
 
         if (aim.raise(blocks)) {
-            plugin.getFeedback().height(player, aim.getHeight());
+            plugin.getFeedback().height(player, aim.getHeight(), aim.getTrajectory().isReachable());
         } else {
             plugin.getFeedback().refuse(player);
         }
@@ -761,6 +775,7 @@ public class Editor {
         clicks.remove(player.getUniqueId());
         looks.remove(player.getUniqueId());
         notices.remove(player.getUniqueId());
+        warnings.remove(player.getUniqueId());
         rings.remove(player.getUniqueId());
         scrolls.remove(player.getUniqueId());
 

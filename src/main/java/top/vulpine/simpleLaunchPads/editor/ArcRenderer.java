@@ -19,11 +19,6 @@ public final class ArcRenderer {
 
     private static final float SIZE = 0.6f;
 
-    /** Smaller dots also disappear sooner. */
-    private static final float MOVING_SIZE = 0.35f;
-
-    private static final int MOVING_STEP = 2;
-
     /** Half the side of a square as big as a block. */
     private static final double BLOCK = 0.5;
 
@@ -97,20 +92,6 @@ public final class ArcRenderer {
             boolean light = i % LIGHT_DISTANCE == time / 2 % LIGHT_DISTANCE;
 
             dot(player, start.clone().add(points.get(i)).add(0, LIFT, 0), light ? Color.WHITE : color, SIZE);
-        }
-    }
-
-    /**
-     * Draws some of the points, for points that move: dots stay for a while, and would pile up.
-     *
-     * @param player who sees them
-     * @param start what the points are relative to
-     * @param points the points
-     * @param color their color
-     */
-    public static void movingDots(Player player, Location start, List<Vector> points, Color color) {
-        for (int i = 0; i < points.size(); i += MOVING_STEP) {
-            dot(player, start.clone().add(points.get(i)).add(0, LIFT, 0), color, MOVING_SIZE);
         }
     }
 

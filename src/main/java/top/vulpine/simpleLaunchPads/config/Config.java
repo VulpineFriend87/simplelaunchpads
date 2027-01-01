@@ -175,9 +175,13 @@ public class Config extends OkaeriConfig {
         public String lookingAtPad = "%color%Pad #%pad% <dark_gray>| <gray>Right click: <white>settings";
 
         @Comment("Shown above the hotbar while changing the blocks of a pad")
-        @Comment("Placeholders: %pad%, %blocks%, %color%")
+        @Comment("Placeholders: %pad%, %blocks%, %status%, %color%")
         @CustomKey("changing_blocks")
-        public String changingBlocks = "%color%Pad #%pad% <dark_gray>| <gray>Blocks <white>%blocks% <dark_gray>| <gray>Right click: <white>add or remove <dark_gray>| <gray>Left click: <white>save <dark_gray>| <gray>Shift + left click: <white>cancel";
+        public String changingBlocks = "%color%Pad #%pad% <dark_gray>| %status% <dark_gray>| <gray>Right click: <white>add or remove <dark_gray>| <gray>Left click: <white>save <dark_gray>| <gray>Shift + left click: <white>cancel";
+
+        @Comment("%status% of 'changing_blocks' without problems")
+        @CustomKey("status_blocks")
+        public String statusBlocks = "<gray>Blocks <white>%blocks%";
 
         @Comment("Shown above the hotbar while holding right click to add blocks to a pad")
         @Comment("Placeholders: %blocks%")

@@ -18,6 +18,9 @@ public class Feedback {
 
     private static final float HIGH = 2;
 
+    /** The pitch of the ticks while the landing is out of reach. */
+    private static final float DULL = 0.7f;
+
     /** The distance with the highest pitch. */
     private static final double FAR = 30;
 
@@ -38,17 +41,19 @@ public class Feedback {
     /**
      * @param player the player
      * @param height the new height
+     * @param reachable whether the landing is in reach
      */
-    public void height(Player player, double height) {
-        play(player, TICK, 0.5f, pitch(height / Trajectory.MAX_HEIGHT));
+    public void height(Player player, double height, boolean reachable) {
+        play(player, TICK, 0.5f, reachable ? pitch(height / Trajectory.MAX_HEIGHT) : DULL);
     }
 
     /**
      * @param player the player
      * @param distance the new distance
+     * @param reachable whether the landing is in reach
      */
-    public void move(Player player, double distance) {
-        play(player, TICK, 0.25f, pitch(distance / FAR));
+    public void move(Player player, double distance, boolean reachable) {
+        play(player, TICK, 0.25f, reachable ? pitch(distance / FAR) : DULL);
     }
 
     public void select(Player player) {
