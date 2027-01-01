@@ -157,6 +157,13 @@ public class Config extends OkaeriConfig {
         @CustomKey("status_out_of_reach")
         public String statusOutOfReach = "<red>Out of reach";
 
+        @Comment("%status% at the lowest height that reaches the landing")
+        @CustomKey("lowest_height")
+        public String lowestHeight = "<yellow>Lowest height for this distance";
+
+        @CustomKey("highest_height")
+        public String highestHeight = "<yellow>Highest height";
+
         @CustomKey("direction_free")
         public String directionFree = "free";
 

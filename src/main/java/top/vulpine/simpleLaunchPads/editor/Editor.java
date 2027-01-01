@@ -82,7 +82,7 @@ public class Editor {
 
     private final Map<UUID, Aim> aims = new ConcurrentHashMap<>();
 
-    /** The last problem of each player who is changing blocks. */
+    /** The last problem of each player in the editor. */
     private final Map<UUID, Warning> warnings = new ConcurrentHashMap<>();
 
     private final Map<UUID, Change> changes = new ConcurrentHashMap<>();
@@ -278,7 +278,11 @@ public class Editor {
         selections.remove(player.getUniqueId());
 
         if (changing == null) {
-            startAim(player, Pad.at(selection.getPositions()));
+
+            Pad pad = Pad.at(selection.getPositions());
+
+            startAim(player, pad);
+
         } else if (plugin.getPads().exists(changing)) {
             plugin.getPads().addBlocks(changing, selection.getPositions());
             plugin.getFeedback().add(player);
@@ -326,6 +330,12 @@ public class Editor {
             status = messages.statusBlocked;
         }
 
+        Warning warning = warningOf(player);
+
+        if (reachable && warning != null) {
+            status = warning.text();
+        }
+
         if (free) {
 
             LandingRing ring = ring(player, pad);
@@ -370,11 +380,10 @@ public class Editor {
         }
 
         Config.Messages messages = plugin.getConfiguration().messages;
-        Warning warning = warnings.get(player.getUniqueId());
-        boolean warned = warning != null && System.nanoTime() - warning.time() < NOTICE;
+        Warning warning = warningOf(player);
 
         hint(player, messages.changingBlocks
-                .replace("%status%", warned ? warning.text() : messages.statusBlocks)
+                .replace("%status%", warning == null ? messages.statusBlocks : warning.text())
                 .replace("%color%", PadColor.tag(pad))
                 .replace("%pad%", String.valueOf(pad.id))
                 .replace("%blocks%", String.valueOf(pad.getPositions().size())));
@@ -617,10 +626,17 @@ public class Editor {
         }
     }
 
-    /** Shows a problem in place of the number of blocks. */
+    /** Shows a problem in place of the distance or the number of blocks. */
     private void warn(Player player, String text) {
         warnings.put(player.getUniqueId(), new Warning(text, System.nanoTime()));
         plugin.getFeedback().refuse(player);
+    }
+
+    private Warning warningOf(Player player) {
+
+        Warning warning = warnings.get(player.getUniqueId());
+
+        return warning == null || System.nanoTime() - warning.time() >= NOTICE ? null : warning;
     }
 
     private void refuse(Player player, String text) {
@@ -774,9 +790,11 @@ public class Editor {
         }
 
         if (aim.raise(blocks)) {
+            warnings.remove(player.getUniqueId());
             plugin.getFeedback().height(player, aim.getHeight(), aim.getTrajectory().isReachable());
         } else {
-            plugin.getFeedback().refuse(player);
+            Config.Messages messages = plugin.getConfiguration().messages;
+            warn(player, blocks < 0 ? messages.lowestHeight : messages.highestHeight);
         }
 
         return true;
