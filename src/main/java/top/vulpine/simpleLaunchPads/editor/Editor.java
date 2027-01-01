@@ -42,6 +42,9 @@ public class Editor {
     /** How often the outlines and the action bar are drawn, in draws. */
     private static final int OUTLINE_INTERVAL = 2;
 
+    /** How often the ring of the pad in the editor is drawn, in draws. */
+    private static final int RING_INTERVAL = 2;
+
     private static final double NEARBY_RADIUS = 96;
 
     private static final int NEARBY_LIMIT = 16;
@@ -260,7 +263,10 @@ public class Editor {
             LandingRing ring = ring(player, pad);
 
             ring.update(aim.getStart(), aim.getDistance(), aim.getHeight());
-            ring.draw(player, color, ArcRenderer.FINE, draw * DRAW_TICKS);
+
+            if (draw % RING_INTERVAL == 0) {
+                ring.draw(player, color, ArcRenderer.FINE, draw * DRAW_TICKS);
+            }
 
         } else {
             ArcRenderer.arc(player, aim.getStart(), aim.getTrajectory().points(), color, ArcRenderer.FINE,

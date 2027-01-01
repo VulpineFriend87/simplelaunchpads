@@ -22,6 +22,9 @@ final class LandingRing {
     /** How long the landings are kept, since the ground can change. */
     private static final long MAX_AGE = TimeUnit.SECONDS.toNanos(5);
 
+    /** How long after the last change the ring is drawn in full. */
+    private static final long SETTLE = TimeUnit.MILLISECONDS.toNanos(300);
+
     private Vector start;
 
     private double distance;
@@ -31,6 +34,9 @@ final class LandingRing {
     private List<Vector> ring;
 
     private long found;
+
+    /** When the distance last changed. */
+    private long moved = System.nanoTime() - SETTLE;
 
     /**
      * Finds the landings again if the pad changed or they are old.
@@ -44,8 +50,13 @@ final class LandingRing {
 
         long now = System.nanoTime();
 
-        if (ring != null && now - found < MAX_AGE && from.toVector().equals(start) && distance == this.distance && height == this.height) {
+        if (ring != null && now - found < MAX_AGE && from.toVector().equals(start)
+                && distance == this.distance && height == this.height) {
             return false;
+        }
+
+        if (ring != null && distance != this.distance) {
+            this.moved = now;
         }
 
         this.start = from.toVector();
@@ -79,7 +90,12 @@ final class LandingRing {
         Location from = start.toLocation(player.getWorld());
 
         ArcRenderer.column(player, from, height, color, spacing);
-        ArcRenderer.dots(player, from, ring, color, time);
+
+        if (System.nanoTime() - moved < SETTLE) {
+            ArcRenderer.movingDots(player, from, ring, color);
+        } else {
+            ArcRenderer.dots(player, from, ring, color, time);
+        }
     }
 
 }
