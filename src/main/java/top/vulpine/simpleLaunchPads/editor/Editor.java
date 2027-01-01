@@ -325,7 +325,7 @@ public class Editor {
 
         if (!reachable) {
             color = OUT_OF_REACH;
-            status = messages.statusOutOfReach;
+            status = outOfReach(aim);
         } else if (aim.isBlocked()) {
             color = BLOCKED;
             status = messages.statusBlocked;
@@ -550,6 +550,7 @@ public class Editor {
             change(player, changing, block, pad);
         } else if (pad != null) {
             plugin.getMenus().open(player, plugin.getPadMenu(), pad);
+            plugin.getFeedback().start(player);
         } else {
             selections.put(player.getUniqueId(), new Selection(plugin.getPads(), block, List.of()));
             plugin.getFeedback().select(player);
@@ -631,6 +632,21 @@ public class Editor {
     private void warn(Player player, String text) {
         warnings.put(player.getUniqueId(), new Warning(text, System.nanoTime()));
         plugin.getFeedback().refuse(player);
+    }
+
+    /** Says why a landing is out of reach. */
+    private String outOfReach(Aim aim) {
+
+        Config.Messages messages = plugin.getConfiguration().messages;
+        double reach = aim.getReach();
+
+        if (reach == 0) {
+            return messages.statusTooHigh;
+        }
+
+        return aim.getDistance() <= reach
+                ? messages.statusTooLow
+                : messages.statusOutOfReach.replace("%max%", String.format(Locale.ROOT, "%.0f", Math.floor(reach)));
     }
 
     private Warning warningOf(Player player) {

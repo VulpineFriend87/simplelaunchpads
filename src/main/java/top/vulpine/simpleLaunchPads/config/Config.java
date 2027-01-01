@@ -161,8 +161,17 @@ public class Config extends OkaeriConfig {
         @CustomKey("status_blocked")
         public String statusBlocked = "<yellow>Blocks in the way";
 
+        @Comment("Placeholders: %distance%, %max%")
         @CustomKey("status_out_of_reach")
-        public String statusOutOfReach = "<red>Out of reach";
+        public String statusOutOfReach = "<red>Out of reach: <white>%distance%/%max% <red>blocks";
+
+        @Comment("%status% for a landing that a higher path can reach")
+        @CustomKey("status_too_low")
+        public String statusTooLow = "<red>Height too low for <white>%distance% <red>blocks";
+
+        @Comment("%status% for a landing above the highest path")
+        @CustomKey("status_too_high")
+        public String statusTooHigh = "<red>Landing too high";
 
         @Comment("%status% at the lowest height that reaches the landing")
         @CustomKey("lowest_height")

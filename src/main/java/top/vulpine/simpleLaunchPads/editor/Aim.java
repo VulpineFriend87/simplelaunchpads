@@ -363,6 +363,21 @@ public class Aim {
         return trajectory;
     }
 
+    /**
+     * @return the longest distance of a landing at this level, with the best height, or 0 if it is too high
+     */
+    public double getReach() {
+
+        double rise = direction == Direction.MOVEMENT ? 0 : landing.getY() - start.getY();
+        double reach = 0;
+
+        for (double raised = MIN_HEIGHT; raised <= maxHeight(rise); raised++) {
+            reach = Math.max(reach, Trajectory.reach(rise, raised));
+        }
+
+        return reach;
+    }
+
     public double getHeight() {
         return height;
     }

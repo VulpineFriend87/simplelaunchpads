@@ -65,6 +65,18 @@ public final class Trajectory {
         return new Trajectory(new Vector(offset.getX() * scale, up, offset.getZ() * scale), ticks, reachable);
     }
 
+    /**
+     * @param rise how high the landing is above the start, in blocks
+     * @param height blocks between the top of the arc and the higher of its two ends
+     * @return the longest distance a player can be launched to, 0 if the arc is too high
+     */
+    public static double reach(double rise, double height) {
+
+        double top = Math.max(rise, 0) + height;
+
+        return top > MAX_HEIGHT ? 0 : MAX_SPEED * travel(ticksUntil(verticalSpeed(top), rise));
+    }
+
     public boolean isReachable() {
         return reachable;
     }
