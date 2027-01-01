@@ -12,22 +12,34 @@ import java.util.concurrent.ThreadLocalRandom;
 final class Shapes {
 
     /** How long a launch effect lasts, in ticks. */
-    static final int LAUNCH_TICKS = 10;
+    static final int LAUNCH_TICKS = 12;
+
+    /** How often the particles on the blocks are drawn, in ticks. */
+    static final int BLOCK_TICKS = 2;
+
+    /** How many draws there are between two of a shape that does not run. */
+    private static final int STILL_INTERVAL = 2;
+
+    /** The most particles of a large pad in a draw. */
+    private static final int MAX_DOTS = 160;
 
     private static final double TURN = 2 * Math.PI;
 
-    /** How long a spiral on a block takes to rise, in ticks. */
+    /** The slowest a line runs, in blocks per tick. */
+    private static final double RUN_SPEED = 0.25;
+
+    /** The longest time a line takes to run around a pad, in ticks. */
+    private static final double RUN_TICKS = 60;
+
+    /** The distance between two particles of a line, in blocks. */
+    private static final double RUN_SPACING = 0.15;
+
     private static final double RISE_TICKS = 40;
 
-    private static final double RISE_HEIGHT = 2;
+    private static final double RISE_HEIGHT = 1.5;
 
-    /** How long a wave on a block takes to grow, in ticks. */
-    private static final double WAVE_TICKS = 24;
-
-    /** How many ticks after each other the waves of a launch start. */
-    private static final int WAVE_DELAY = 3;
-
-    private static final double LAUNCH_RADIUS = 2.5;
+    /** Half the width of a block that particles stay in. */
+    private static final double INSIDE = 0.45;
 
     private static final double FLIGHT_RADIUS = 0.45;
 
@@ -44,46 +56,43 @@ final class Shapes {
     }
 
     /**
-     * @param shape the shape
-     * @param amount the amount of the effect
-     * @param outline the line around the blocks, relative to the center
-     * @param radius half the width of the pad
+     * @param effect the effect
+     * @param area the blocks of the pad
      * @param time the current tick
-     * @return the particles of a tick, relative to the center of the pad
+     * @return the particles of a draw
      */
-    static List<Dot> block(Shape shape, int amount, List<Vector> outline, double radius, long time) {
+    static List<Dot> block(Effect effect, Area area, long time) {
 
         List<Dot> dots = new ArrayList<>();
+        int amount = effect.amount;
 
-        switch (shape) {
-            case SQUARE -> {
+        if (!effect.shape.hasLines() && time / BLOCK_TICKS % STILL_INTERVAL != 0) {
+            return dots;
+        }
 
-                // Large pads have a longer line.
-                int count = Math.max(amount * 2, amount * outline.size() / 10);
+        switch (effect.shape) {
+            case SQUARE -> along(area, amount / 2.0, time * 0.05, (contour, distance) ->
+                    dots.add(still(contour.at(distance))));
+            case WAVE -> along(area, amount / 2.0, time * 0.05, (contour, distance) ->
+                    dots.add(still(contour.at(distance).add(up(0.3 + 0.3 * Math.sin(distance * 2 + time * 0.15))))));
+            case CHASE -> run(dots, effect, area, time, BLOCK_TICKS, 0);
+            case SPIRAL -> run(dots, effect, area, time, BLOCK_TICKS, RISE_HEIGHT);
+            case CIRCLE -> {
 
-                for (int i = 0; i < count; i++) {
-                    dots.add(still(outline.get((int) ((i * outline.size() / count + time / 2) % outline.size()))));
+                int count = Math.max(2, Math.min(amount * 2, MAX_DOTS / area.blocks().size()));
+
+                for (Vector block : area.blocks()) {
+                    ring(dots, block, 0.38, count, time * TURN / 80);
                 }
-            }
-            case CIRCLE -> ring(dots, radius + 0.25, amount * 2, time / RISE_TICKS * TURN / 4, 0);
-            case SPIRAL -> {
-                for (int i = 0; i < amount; i++) {
-                    double part = (time / RISE_TICKS + (double) i / amount) % 1;
-                    dots.add(still(around(radius + 0.1, part * 2 * TURN, part * RISE_HEIGHT)));
-                }
-            }
-            case WAVE -> {
-                double part = time % WAVE_TICKS / WAVE_TICKS;
-                ring(dots, radius * 0.3 + part * (radius + 0.5), amount * 3, 0, 0);
             }
             case FOUNTAIN -> {
-                for (int i = 0; i < amount; i++) {
-                    dots.add(new Dot(inside(radius * 0.5), new Vector(random(0.05), 0.2 + random(0.05), random(0.05))));
+                for (int i = 0; i < total(amount, area, 60); i++) {
+                    dots.add(new Dot(inside(area), new Vector(random(0.03), 0.2 + random(0.05), random(0.03))));
                 }
             }
             case SCATTER -> {
-                for (int i = 0; i < amount; i++) {
-                    dots.add(still(inside(radius).setY(0.5 + random(0.5))));
+                for (int i = 0; i < total(amount, area, 60); i++) {
+                    dots.add(still(inside(area).add(up(0.5 + random(0.5)))));
                 }
             }
         }
@@ -92,38 +101,50 @@ final class Shapes {
     }
 
     /**
-     * @param shape the shape
-     * @param amount the amount of the effect
+     * @param effect the effect
+     * @param area the blocks of the pad
      * @param tick how long after the launch, in ticks
-     * @return the particles of a tick, relative to where the player was launched from
+     * @return the particles of a tick
      */
-    static List<Dot> launch(Shape shape, int amount, int tick) {
+    static List<Dot> launch(Effect effect, Area area, int tick) {
 
         List<Dot> dots = new ArrayList<>();
         double part = (double) tick / LAUNCH_TICKS;
+        int amount = effect.amount;
 
-        switch (shape) {
-            case SQUARE -> square(dots, 0.5 + part * (LAUNCH_RADIUS - 0.5), amount * 4, 0);
-            case CIRCLE -> ring(dots, 0.5 + part * (LAUNCH_RADIUS - 0.5), amount * 4, 0, 0);
-            case SPIRAL -> {
-                for (int half = 0; half < 2; half++) {
-                    double step = part + half * 0.5 / LAUNCH_TICKS;
-                    ring(dots, 0.9, amount, step * 1.5 * TURN, step * 3);
-                }
-            }
-            case WAVE -> {
-                for (int start = 0; start <= tick && start <= 2 * WAVE_DELAY; start += WAVE_DELAY) {
-                    ring(dots, 0.4 + (tick - start) * 0.3, amount * 3, start, 0);
+        switch (effect.shape) {
+            case SQUARE -> along(area, amount, 0, (contour, distance) -> {
+
+                // Fast at the start, then slower.
+                double out = (1 - (1 - part) * (1 - part)) * (effect.around == Around.PAD ? 1.6 : 0.5);
+
+                dots.add(still(contour.at(distance).add(contour.outward(distance).multiply(out))));
+            });
+            case WAVE -> along(area, amount, 0, (contour, distance) ->
+                    dots.add(still(contour.at(distance).add(up(part * 2.5)))));
+            case CHASE -> race(dots, effect, area, tick, 0);
+            case SPIRAL -> race(dots, effect, area, tick, 3);
+            case CIRCLE -> {
+
+                int count = Math.max(2, Math.min(amount * 2, MAX_DOTS / area.blocks().size()));
+
+                for (Vector block : area.blocks()) {
+                    ring(dots, block.clone().add(up(part * 2)), 0.45 - part * 0.35, count, tick * TURN / 24);
                 }
             }
             case FOUNTAIN -> {
-                for (int i = 0; i < amount * 2 && tick < LAUNCH_TICKS / 2; i++) {
-                    dots.add(new Dot(inside(0.4), new Vector(random(0.15), 0.4 + random(0.2), random(0.15))));
+                for (int i = 0; i < total(amount, area, 40) && tick < LAUNCH_TICKS / 2; i++) {
+                    dots.add(new Dot(inside(area).add(up(Math.random() * part * 4)),
+                            new Vector(random(0.03), 0.5 + random(0.2), random(0.03))));
                 }
             }
             case SCATTER -> {
-                for (int i = 0; i < amount * 6 && tick < 3; i++) {
-                    dots.add(still(inside(1.2).setY(0.6 + random(0.6))));
+                for (int i = 0; i < total(amount * 4, area, 80) && tick < 3; i++) {
+
+                    double angle = random(Math.PI);
+                    Vector speed = new Vector(Math.cos(angle), 0, Math.sin(angle)).multiply(0.1 + Math.random() * 0.15);
+
+                    dots.add(new Dot(inside(area), speed.setY(0.05 + Math.random() * 0.2)));
                 }
             }
         }
@@ -141,11 +162,25 @@ final class Shapes {
     static List<Dot> flight(Shape shape, int amount, Vector heading, double time) {
 
         List<Dot> dots = new ArrayList<>();
+        Vector feet = new Vector();
 
         switch (shape) {
-            case SQUARE -> square(dots, FLIGHT_RADIUS, amount * 2, 0);
-            case CIRCLE -> ring(dots, FLIGHT_RADIUS, amount * 2, 0, 0);
-            case SPIRAL -> ring(dots, FLIGHT_RADIUS, amount, time * TURN / 12, 0);
+            case SQUARE -> {
+                for (int i = 0; i < amount * 2; i++) {
+
+                    double along = 2.0 * i / amount;
+                    double side = (along % 1) * 2 * FLIGHT_RADIUS - FLIGHT_RADIUS;
+
+                    dots.add(still(switch ((int) along) {
+                        case 0 -> new Vector(side, 0, -FLIGHT_RADIUS);
+                        case 1 -> new Vector(FLIGHT_RADIUS, 0, side);
+                        case 2 -> new Vector(-side, 0, FLIGHT_RADIUS);
+                        default -> new Vector(-FLIGHT_RADIUS, 0, -side);
+                    }));
+                }
+            }
+            case CHASE, CIRCLE -> ring(dots, feet, FLIGHT_RADIUS, amount * 2, 0);
+            case SPIRAL -> ring(dots, feet, FLIGHT_RADIUS, amount, time * TURN / 12);
             case WAVE -> {
 
                 Vector side = new Vector(-heading.getZ(), 0, heading.getX());
@@ -157,12 +192,13 @@ final class Shapes {
             }
             case FOUNTAIN -> {
                 for (int i = 0; i < amount; i++) {
-                    dots.add(new Dot(inside(0.2), new Vector(random(0.05), -0.2, random(0.05))));
+                    dots.add(new Dot(new Vector(random(0.2), 0, random(0.2)),
+                            new Vector(random(0.05), -0.2, random(0.05))));
                 }
             }
             case SCATTER -> {
                 for (int i = 0; i < amount; i++) {
-                    dots.add(still(inside(0.35).setY(random(0.2))));
+                    dots.add(still(new Vector(random(0.35), random(0.2), random(0.35))));
                 }
             }
         }
@@ -170,24 +206,83 @@ final class Shapes {
         return dots;
     }
 
-    private static void ring(List<Dot> dots, double radius, int count, double angle, double above) {
-        for (int i = 0; i < count; i++) {
-            dots.add(still(around(radius, angle + TURN * i / count, above)));
+    private interface Point {
+        void draw(Contour contour, double distance);
+    }
+
+    /** Draws evenly spaced points on every line around the blocks. */
+    private static void along(Area area, double perBlock, double moved, Point point) {
+
+        double length = area.contours().stream().mapToDouble(Contour::length).sum();
+        double density = Math.min(perBlock, MAX_DOTS / length);
+
+        for (Contour contour : area.contours()) {
+
+            int count = Math.max(1, (int) Math.round(contour.length() * density));
+
+            for (int i = 0; i < count; i++) {
+                point.draw(contour, moved + contour.length() * i / count);
+            }
         }
     }
 
-    private static void square(List<Dot> dots, double half, int count, double above) {
+    /** Draws lines that run around the blocks, as long as the amount. */
+    private static void run(List<Dot> dots, Effect effect, Area area, long time, int ticks, double height) {
+        for (Contour contour : area.contours()) {
+
+            double speed = Math.max(RUN_SPEED, contour.length() / RUN_TICKS);
+            int count = count(speed * ticks + (effect.amount - 1) * RUN_SPACING, effect, area);
+
+            for (int line = 0; line < effect.lines; line++) {
+
+                double head = time * speed + contour.length() * line / effect.lines;
+                double part = (time / RISE_TICKS + (double) line / effect.lines) % 1;
+
+                for (int i = 0; i < count; i++) {
+                    dots.add(still(contour.at(head - i * RUN_SPACING).add(up(part * height))));
+                }
+            }
+        }
+    }
+
+    /** Draws lines that run around the blocks once and a half during a launch. */
+    private static void race(List<Dot> dots, Effect effect, Area area, int tick, double height) {
+        for (Contour contour : area.contours()) {
+
+            double speed = contour.length() * 1.5 / LAUNCH_TICKS;
+            int count = count(speed, effect, area);
+            int rows = 1 + effect.amount / 4;
+
+            for (int line = 0; line < effect.lines; line++) {
+                for (int i = 0; i < count; i++) {
+
+                    double moved = tick + (double) i / count;
+                    Vector point = contour.at(moved * speed + contour.length() * line / effect.lines)
+                            .add(up(moved / LAUNCH_TICKS * height));
+
+                    for (int row = 0; row < rows; row++) {
+                        dots.add(still(point.clone().add(up(row * 0.2))));
+                    }
+                }
+            }
+        }
+    }
+
+    private static int count(double length, Effect effect, Area area) {
+        return Math.max(1, Math.min((int) Math.ceil(length / RUN_SPACING),
+                MAX_DOTS / area.contours().size() / effect.lines));
+    }
+
+    private static int total(int amount, Area area, int limit) {
+        return Math.min(limit, (int) Math.ceil(amount * Math.sqrt(area.blocks().size())));
+    }
+
+    private static void ring(List<Dot> dots, Vector center, double radius, int count, double angle) {
         for (int i = 0; i < count; i++) {
 
-            double along = 4.0 * i / count;
-            double side = (along % 1) * 2 * half - half;
+            double around = angle + TURN * i / count;
 
-            dots.add(still(switch ((int) along) {
-                case 0 -> new Vector(side, above, -half);
-                case 1 -> new Vector(half, above, side);
-                case 2 -> new Vector(-side, above, half);
-                default -> new Vector(-half, above, -side);
-            }));
+            dots.add(still(center.clone().add(new Vector(Math.cos(around) * radius, 0, Math.sin(around) * radius))));
         }
     }
 
@@ -195,12 +290,16 @@ final class Shapes {
         return new Dot(offset, null);
     }
 
-    private static Vector around(double radius, double angle, double above) {
-        return new Vector(Math.cos(angle) * radius, above, Math.sin(angle) * radius);
+    private static Vector up(double height) {
+        return new Vector(0, height, 0);
     }
 
-    private static Vector inside(double half) {
-        return new Vector(random(half), 0, random(half));
+    /** A random point on the blocks. */
+    private static Vector inside(Area area) {
+
+        Vector block = area.blocks().get(ThreadLocalRandom.current().nextInt(area.blocks().size()));
+
+        return block.clone().add(new Vector(random(INSIDE), 0, random(INSIDE)));
     }
 
     /** A random number between the two sides of zero. */

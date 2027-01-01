@@ -160,6 +160,14 @@ public class Editor {
         }
     }
 
+    /**
+     * @param player the player
+     * @return true if the player has the wand in hand
+     */
+    public boolean isHolding(Player player) {
+        return holders.containsKey(player.getUniqueId());
+    }
+
     public boolean isSelecting(Player player) {
         return selections.containsKey(player.getUniqueId());
     }
@@ -201,6 +209,11 @@ public class Editor {
         }
 
         holdWand(player);
+
+        // A menu shows the particles of the pad.
+        if (plugin.getMenus().current(player).isPresent()) {
+            return;
+        }
 
         Selection selection = selections.get(player.getUniqueId());
         Aim aim = aims.get(player.getUniqueId());
@@ -640,12 +653,8 @@ public class Editor {
         Config.Messages messages = plugin.getConfiguration().messages;
         double reach = aim.getReach();
 
-        if (reach == 0) {
-            return messages.statusTooHigh;
-        }
-
-        return aim.getDistance() <= reach
-                ? messages.statusTooLow
+        return reach == 0
+                ? messages.statusTooHigh
                 : messages.statusOutOfReach.replace("%max%", String.format(Locale.ROOT, "%.0f", Math.floor(reach)));
     }
 

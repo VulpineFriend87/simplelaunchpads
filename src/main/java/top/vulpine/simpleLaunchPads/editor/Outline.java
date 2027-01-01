@@ -20,7 +20,7 @@ import java.util.function.ToDoubleFunction;
 public final class Outline {
 
     /** How many points there are on the side of a block. */
-    static final int SIDE_POINTS = 5;
+    public static final int SIDE_POINTS = 5;
 
     private record Corner(int x, int y, int z) {
     }

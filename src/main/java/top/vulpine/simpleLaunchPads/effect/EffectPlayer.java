@@ -9,10 +9,8 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
-import top.vulpine.simpleLaunchPads.editor.Outline;
 import top.vulpine.simpleLaunchPads.pad.Pad;
 import top.vulpine.simpleLaunchPads.pad.Position;
-import top.vulpine.simpleLaunchPads.pad.Surface;
 
 import java.util.List;
 import java.util.Map;
@@ -24,13 +22,16 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class EffectPlayer {
 
-    /** How often the particles on the blocks are drawn, in ticks. */
-    private static final int BLOCK_TICKS = 4;
+    /** How long the blocks of a pad are remembered, in ticks. */
+    private static final int AREA_TICKS = 40;
 
     /** How far particles are seen, in blocks. */
     private static final double VIEW_DISTANCE = 32;
 
     private static final double LIFT = 0.1;
+
+    /** The size of the dust of a line. Smaller dust lasts less, so the line does not fill its way. */
+    private static final float LINE_SIZE = 0.6f;
 
     private final SimpleLaunchPads plugin;
 
@@ -40,16 +41,24 @@ public class EffectPlayer {
     /** The particles of the launched players. */
     private final Map<UUID, Trail> trails = new ConcurrentHashMap<>();
 
+    private final Map<Integer, Known> areas = new ConcurrentHashMap<>();
+
     private volatile long time;
+
+    /**
+     * The blocks of a pad at a time.
+     */
+    private record Known(Area area, List<Position> positions, Around around, long time) {
+    }
 
     public EffectPlayer(SimpleLaunchPads plugin) {
         this.plugin = plugin;
-        plugin.getScheduler().runTimer(this::drawBlocks, BLOCK_TICKS, BLOCK_TICKS);
+        plugin.getScheduler().runTimer(this::drawBlocks, Shapes.BLOCK_TICKS, Shapes.BLOCK_TICKS);
     }
 
     private void drawBlocks() {
 
-        this.time += BLOCK_TICKS;
+        this.time += Shapes.BLOCK_TICKS;
 
         for (Pad pad : plugin.getPads().all()) {
 
@@ -61,32 +70,38 @@ public class EffectPlayer {
 
             Location location = pad.getPositions().get(0).block(world).getLocation();
 
-            if (isSeen(location)) {
-                plugin.getScheduler().runAtLocation(location, task -> drawBlock(pad, world));
+            List<Player> viewers = location.isChunkLoaded() ? viewers(location) : List.of();
+
+            if (!viewers.isEmpty()) {
+                plugin.getScheduler().runAtLocation(location, task -> drawBlock(pad, world, viewers));
             }
         }
     }
 
-    private static boolean isSeen(Location location) {
-        return location.isChunkLoaded() && location.getWorld().getPlayers().stream()
-                .anyMatch(player -> player.getLocation().distanceSquared(location) <= VIEW_DISTANCE * VIEW_DISTANCE);
+    /** The players near a pad, without the ones who edit pads with no menu open. */
+    private List<Player> viewers(Location location) {
+        return location.getWorld().getPlayers().stream()
+                .filter(player -> player.getLocation().distanceSquared(location) <= VIEW_DISTANCE * VIEW_DISTANCE)
+                .filter(player -> !plugin.getEditor().isHolding(player) || plugin.getMenus().current(player).isPresent())
+                .toList();
     }
 
-    private void drawBlock(Pad pad, World world) {
+    private void drawBlock(Pad pad, World world, List<Player> viewers) {
 
         Effect effect = pad.effects.block;
-        List<Position> positions = pad.getPositions();
-        Location center = pad.center(world);
-        List<Vector> outline = Outline.of(positions, position -> Surface.of(position.block(world)).getY()).stream()
-                .map(point -> point.subtract(center.toVector()))
-                .toList();
-        double radius = outline.stream().mapToDouble(point -> Math.max(Math.abs(point.getX()), Math.abs(point.getZ())))
-                .max().orElse(0.5);
+        Known known = areas.get(pad.id);
 
-        draw(effect, center, blockOf(pad, world), Shapes.block(effect.shape, effect.amount, outline, radius, time), time);
+        if (known == null || known.positions() != pad.getPositions() || known.around() != effect.around
+                || time - known.time() > AREA_TICKS) {
+            known = new Known(Area.of(pad.getPositions(), world, effect.around), pad.getPositions(), effect.around, time);
+            areas.put(pad.id, known);
+        }
+
+        draw(effect, new Location(world, 0, 0, 0), blockOf(pad, world), Shapes.block(effect, known.area(), time), time,
+                viewers);
     }
 
-    private void launch(Pad pad, Location start) {
+    private void launch(Pad pad, World world) {
 
         Effect effect = pad.effects.launch.copy();
 
@@ -94,17 +109,19 @@ public class EffectPlayer {
             return;
         }
 
-        BlockData block = blockOf(pad, start.getWorld());
+        BlockData block = blockOf(pad, world);
+        Area area = Area.of(pad.getPositions(), world, effect.around);
+        Location base = new Location(world, 0, 0, 0);
         int[] tick = {0};
 
-        plugin.getScheduler().runAtLocationTimer(start, task -> {
+        plugin.getScheduler().runAtLocationTimer(pad.getPositions().get(0).block(world).getLocation(), task -> {
 
             if (tick[0] >= Shapes.LAUNCH_TICKS) {
                 task.cancel();
                 return;
             }
 
-            draw(effect, start, block, Shapes.launch(effect.shape, effect.amount, tick[0]), tick[0]++ * 4L);
+            draw(effect, base, block, Shapes.launch(effect, area, tick[0]), tick[0]++ * 4L, null);
         }, 1, 1);
     }
 
@@ -115,7 +132,7 @@ public class EffectPlayer {
      * @param pad the pad
      */
     public void launch(Player player, Pad pad) {
-        launch(pad, player.getLocation());
+        launch(pad, player.getWorld());
         trails.put(player.getUniqueId(), new Trail(pad, blockOf(pad, player.getWorld())));
     }
 
@@ -171,7 +188,7 @@ public class EffectPlayer {
             Location start = pad.center(world);
 
             if (place != Place.FLIGHT) {
-                launch(pad, start);
+                launch(pad, world);
             }
 
             if (place != Place.LAUNCH) {
@@ -211,7 +228,9 @@ public class EffectPlayer {
         return block.getMaterial().isAir() ? Material.STONE.createBlockData() : block;
     }
 
-    static void draw(Effect effect, Location base, BlockData block, List<Shapes.Dot> dots, long step) {
+    /** Draws particles for some players, or for everyone near them if the players are null. */
+    static void draw(Effect effect, Location base, BlockData block, List<Shapes.Dot> dots, long step,
+                     List<Player> viewers) {
 
         Particles.Entry entry = Particles.find(effect.particle);
 
@@ -224,15 +243,16 @@ public class EffectPlayer {
             Shapes.Dot dot = dots.get(i);
             Location location = base.clone().add(dot.offset()).add(0, LIFT, 0);
             Vector speed = dot.speed();
-            Object data = entry.data(Colors.at(effect.color, step + i * 2L), block);
+            Object data = entry.data(Colors.at(effect.color, step + i * 2L), block,
+                    effect.shape.hasLines() ? LINE_SIZE : 1);
 
             // With a count of 0 the offsets are the speed.
-            if (speed == null) {
-                base.getWorld().spawnParticle(entry.particle(), location, 1, 0, 0, 0, 0, data);
-            } else {
-                base.getWorld().spawnParticle(entry.particle(), location, 0, speed.getX(), speed.getY(), speed.getZ(),
-                        1, data);
-            }
+            int count = speed == null ? 1 : 0;
+            Vector offset = speed == null ? new Vector() : speed;
+
+            base.getWorld().spawnParticle(entry.particle(), viewers, null,
+                    location.getX(), location.getY(), location.getZ(), count,
+                    offset.getX(), offset.getY(), offset.getZ(), speed == null ? 0 : 1, data, false);
         }
     }
 

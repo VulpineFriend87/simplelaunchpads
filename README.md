@@ -61,11 +61,23 @@ Pads do not launch players who are holding the wand.
 
 ### Sounds
 
-Sounds are grouped by category, then by block, mob or item. Left click to listen, right click to choose. Search looks for a name typed in chat.
+Sounds are grouped by category, then by block, mob or item. Left click to choose, right click to listen. Search looks for a name typed in chat.
 
 ### Particles
 
-Each of the three places has its own particle, color, shape and amount. The shapes are square, circle, spiral, wave, fountain and scatter.
+Each of the three places has its own particle, color, shape and amount. The particles on the blocks are hidden while the wand is in hand.
+
+| Shape    | Particles                                          |
+|----------|----------------------------------------------------|
+| Square   | The line around the blocks                         |
+| Chase    | One or two lines that run around the blocks        |
+| Spiral   | One or two lines that rise around the blocks       |
+| Wave     | The line around the blocks, moving up and down     |
+| Circle   | A circle inside each block                         |
+| Fountain | Jets from the blocks                               |
+| Scatter  | Random points over the blocks                      |
+
+Square, chase, spiral and wave go around the whole pad or around each block. Chase is not available in flight.
 
 Styles set all three at once. Pads keep a copy, so changes to a pad do not change its style. More styles can be added in `styles.yml`.
 

@@ -170,18 +170,19 @@ public final class Particles {
         /**
          * @param color the color, for particles that have one
          * @param block the block, for particles of blocks
+         * @param size the size, for particles that have one
          * @return what the particle needs to be drawn, or null
          */
-        Object data(Color color, BlockData block) {
+        Object data(Color color, BlockData block, float size) {
 
             Class<?> type = particle.getDataType();
 
             if (type == Particle.DustOptions.class) {
-                return new Particle.DustOptions(color, 1);
+                return new Particle.DustOptions(color, size);
             }
 
             if (type == Particle.DustTransition.class) {
-                return new Particle.DustTransition(color, Color.WHITE, 1);
+                return new Particle.DustTransition(color, Color.WHITE, size);
             }
 
             if (type == Color.class) {

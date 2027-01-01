@@ -155,13 +155,13 @@ public class MenusFile extends OkaeriConfig {
             .item('W', MenuItem.of("ENDER_EYE").name("<aqua>Preview").lore(
                     "<gray>Click: <white>show the launch"));
 
-    @Comment("Placeholders: %pad%, %place%, %particle%, %color%, %shape%, %amount%, %icon%")
-    @Comment("'C' is drawn as 'no_color' for particles without a color")
+    @Comment("Placeholders: %pad%, %place%, %particle%, %color%, %shape%, %amount%, %icon%, %around%, %lines%")
+    @Comment("'C' is drawn as 'no_color' for particles without a color. 'M' and 'I' are drawn only for some shapes")
     @CustomKey("effect")
     public MenuConfig effect = MenuConfig.of("<dark_gray>Pad #%pad%: %place%",
                     "         ",
                     "  PCSAN  ",
-                    "         ",
+                    "   M I   ",
                     "####B####")
             .item('P', MenuItem.of("%icon%").name("<aqua>Particle").lore(
                     "<gray>Current: <white>%particle%",
@@ -183,6 +183,14 @@ public class MenusFile extends OkaeriConfig {
                     "",
                     "<gray>Left click: <white>+1",
                     "<gray>Right click: <white>-1"))
+            .item('M', MenuItem.of("SMOOTH_STONE").name("<aqua>Around").lore(
+                    "<gray>Current: <white>%around%",
+                    "",
+                    "<gray>Click: <white>change"))
+            .item('I', MenuItem.of("STRING").name("<aqua>Lines").lore(
+                    "<gray>Current: <white>%lines%",
+                    "",
+                    "<gray>Click: <white>change"))
             .item('N', MenuItem.of("BARRIER").name("<red>No particle").lore(
                     "<gray>Click: <white>remove"));
 

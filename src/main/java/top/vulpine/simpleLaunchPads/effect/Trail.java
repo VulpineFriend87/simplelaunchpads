@@ -55,7 +55,7 @@ final class Trail {
             double part = (double) i / points;
 
             EffectPlayer.draw(effect, from.clone().add(step.clone().multiply(part)), block,
-                    Shapes.flight(effect.shape, effect.amount, heading, start + part), start);
+                    Shapes.flight(effect.shape, effect.amount, heading, start + part), start, null);
         }
     }
 
