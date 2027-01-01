@@ -84,7 +84,7 @@ public class StylesFile extends OkaeriConfig {
                 Effect.of("snowflake", white, Shape.SCATTER, 5),
                 Effect.of("snowflake", white, Shape.SCATTER, 2)));
         styles.put("electric", style("Electric", "LIGHTNING_ROD",
-                Effect.of("electric_spark", white, Shape.CHASE, 3),
+                Effect.of("electric_spark", white, Shape.CHASE, 3).around(Around.PAD, 2),
                 Effect.of("electric_spark", white, Shape.SQUARE, 5),
                 Effect.of("electric_spark", white, Shape.WAVE, 3)));
         styles.put("rainbow", style("Rainbow", "AMETHYST_SHARD",
