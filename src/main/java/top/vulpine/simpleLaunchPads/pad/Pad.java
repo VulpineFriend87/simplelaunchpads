@@ -8,6 +8,7 @@ import org.bukkit.World;
 import org.bukkit.util.Vector;
 import top.vulpine.simpleLaunchPads.launch.FreeDirection;
 import top.vulpine.simpleLaunchPads.launch.Trajectory;
+import top.vulpine.simpleLaunchPads.sound.LaunchSound;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,7 +46,13 @@ public class Pad extends OkaeriConfig {
     public Target target = new Target();
 
     @CustomKey("sound")
-    public String sound = "default";
+    public String sound = LaunchSound.DEFAULT;
+
+    @CustomKey("volume")
+    public float volume = 1;
+
+    @CustomKey("pitch")
+    public float pitch = 1;
 
     @CustomKey("permission")
     public boolean permission = false;

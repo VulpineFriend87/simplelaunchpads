@@ -44,7 +44,7 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Click: <white>settings"))
             .look("empty", MenuItem.of("BARRIER").name("<red>No pads"));
 
-    @Comment("Placeholders: %pad%, %world%, %x%, %y%, %z%, %blocks%, %direction%, %distance%, %height%, %sound%, %permission%")
+    @Comment("Placeholders: %pad%, %world%, %x%, %y%, %z%, %blocks%, %direction%, %distance%, %height%, %sound%, %volume%, %pitch%, %permission%")
     @Comment("'P' is drawn as 'public' or 'restricted'")
     @CustomKey("pad")
     public MenuConfig pad = MenuConfig.of("<dark_gray>Pad #%pad%",
@@ -64,9 +64,10 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Click: <white>add or remove"))
             .item('S', MenuItem.of("NOTE_BLOCK").name("<aqua>Sound").lore(
                     "<gray>Current: <white>%sound%",
+                    "<gray>Volume: <white>%volume%",
+                    "<gray>Pitch: <white>%pitch%",
                     "",
-                    "<gray>Left click: <white>next",
-                    "<gray>Right click: <white>previous"))
+                    "<gray>Click: <white>change"))
             .look("public", MenuItem.of("LIME_DYE").name("<aqua>Permission").lore(
                     "<gray>Current: <green>not required",
                     "",
@@ -77,6 +78,65 @@ public class MenusFile extends OkaeriConfig {
                     "<gray>Click: <white>do not require"))
             .item('D', MenuItem.of("TNT").name("<red>Delete").lore(
                     "<gray>Shift + click: <white>delete"));
+
+    @Comment("Placeholders: %pad%, %sound%, %volume%, %pitch%")
+    @CustomKey("sound")
+    public MenuConfig sound = MenuConfig.of("<dark_gray>Pad #%pad%: Sound",
+                    "    C    ",
+                    "ccccccccc",
+                    "D N F V P",
+                    "####B####")
+            .item('C', MenuItem.of("JUKEBOX").name("<aqua>%sound%").lore(
+                    "<gray>Click: <white>listen"))
+            .look("suggested", category("FIREWORK_ROCKET", "Suggested"))
+            .look("blocks", category("GRASS_BLOCK", "Blocks"))
+            .look("entities", category("CREEPER_HEAD", "Entities"))
+            .look("items", category("IRON_SWORD", "Items"))
+            .look("ambient", category("SCULK", "Ambient"))
+            .look("music", category("MUSIC_DISC_CAT", "Music"))
+            .look("interface", category("OAK_BUTTON", "Interface"))
+            .look("weather", category("WATER_BUCKET", "Weather"))
+            .look("other", category("CHEST", "Other"))
+            .item('D', MenuItem.of("LIME_DYE").name("<aqua>Default").lore(
+                    "<gray>Click: <white>choose"))
+            .item('N', MenuItem.of("GRAY_DYE").name("<aqua>None").lore(
+                    "<gray>Click: <white>choose"))
+            .item('F', MenuItem.of("OAK_SIGN").name("<aqua>Search").lore(
+                    "<gray>Click: <white>type in chat"))
+            .item('V', MenuItem.of("BELL").name("<aqua>Volume").lore(
+                    "<gray>Current: <white>%volume%",
+                    "",
+                    "<gray>Left click: <white>+0.1",
+                    "<gray>Right click: <white>-0.1"))
+            .item('P', MenuItem.of("NOTE_BLOCK").name("<aqua>Pitch").lore(
+                    "<gray>Current: <white>%pitch%",
+                    "",
+                    "<gray>Left click: <white>+0.1",
+                    "<gray>Right click: <white>-0.1"));
+
+    @Comment("Placeholders: %title%, %page%, %pages%. Of 'group': %name%, %icon%, %sounds%. Of 'sound': %name%")
+    @CustomKey("sound_list")
+    public MenuConfig soundList = MenuConfig.of("<dark_gray>%title% (%page%/%pages%)",
+                    "sssssssss",
+                    "sssssssss",
+                    "sssssssss",
+                    "sssssssss",
+                    "sssssssss",
+                    "<###B###>")
+            .look("group", MenuItem.of("%icon%").name("<aqua>%name%").lore(
+                    "<gray>Sounds: <white>%sounds%",
+                    "",
+                    "<gray>Click: <white>open"))
+            .look("sound", MenuItem.of("NOTE_BLOCK").name("<aqua>%name%").lore(
+                    "<gray>Left click: <white>listen",
+                    "<gray>Right click: <white>choose"))
+            .look("chosen", MenuItem.of("JUKEBOX").name("<green>%name%").glow().lore(
+                    "<gray>Left click: <white>listen"))
+            .look("empty", MenuItem.of("BARRIER").name("<red>No sounds"));
+
+    private static MenuItem.Builder category(String type, String name) {
+        return MenuItem.of(type).name("<aqua>" + name).lore("<gray>Click: <white>open");
+    }
 
     private static Map<String, MenuItem> shared() {
 

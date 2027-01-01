@@ -36,8 +36,13 @@ import top.vulpine.simpleLaunchPads.listener.LaunchListener;
 import top.vulpine.simpleLaunchPads.listener.WandListener;
 import top.vulpine.simpleLaunchPads.menu.PadMenu;
 import top.vulpine.simpleLaunchPads.menu.PadsMenu;
+import top.vulpine.simpleLaunchPads.menu.SoundListMenu;
+import top.vulpine.simpleLaunchPads.menu.SoundMenu;
 import top.vulpine.simpleLaunchPads.pad.PadManager;
+import top.vulpine.simpleLaunchPads.sound.LaunchSound;
+import top.vulpine.simpleLaunchPads.sound.Sounds;
 import top.vulpine.simpleLaunchPads.util.ActionRunner;
+import top.vulpine.simpleLaunchPads.util.ChatPrompt;
 import top.vulpine.simpleLaunchPads.util.PermissionChecker;
 
 import java.io.File;
@@ -58,12 +63,17 @@ public final class SimpleLaunchPads extends JavaPlugin {
 
     private PadManager pads;
     private Launcher launcher;
+    private LaunchSound sound;
+    private Sounds sounds;
     private Wand wand;
     private Feedback feedback;
     private Editor editor;
 
     private Menus menus;
+    private ChatPrompt prompt;
     private PadMenu padMenu;
+    private SoundMenu soundMenu;
+    private SoundListMenu soundListMenu;
 
     private static final String MODRINTH = "https://modrinth.com/plugin/simplelaunchpads";
 
@@ -136,11 +146,16 @@ public final class SimpleLaunchPads extends JavaPlugin {
         Logger.debug(Action.SETUP, "Preparing the launcher and the editor...");
         actions = new ActionRunner(this);
         launcher = new Launcher(this);
+        sound = new LaunchSound(this);
+        sounds = new Sounds();
         wand = new Wand(this);
         feedback = new Feedback(this);
         editor = new Editor(this);
 
+        prompt = new ChatPrompt(this);
         padMenu = new PadMenu(this);
+        soundMenu = new SoundMenu(this);
+        soundListMenu = new SoundListMenu(this);
         menus.shared(() -> menusFile.shared)
                 .sequences(() -> sequences)
                 .onFailure(player -> player.sendMessage(Colorize.color(configuration.messages.menuFailed)))
@@ -160,6 +175,8 @@ public final class SimpleLaunchPads extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new LaunchListener(this), this);
         getServer().getPluginManager().registerEvents(new WandListener(this), this);
+        getServer().getPluginManager().registerEvents(prompt, this);
+        getServer().getPluginManager().registerEvents(sound, this);
 
         new UpdateNotifier(this, "simplelaunchpads",
                 "<gray>[<b><white>S<aqua>LP<gray></b>] <white>A new version of SimpleLaunchPads is available! <gray>(<st>%current%</st> <aqua>%new%<gray>)");
@@ -199,6 +216,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
 
         Config config = read(Config.class, "config.yml");
         MenusFile menusConfig = read(MenusFile.class, "menus.yml");
+
 
         if (config == null || menusConfig == null) {
             return false;

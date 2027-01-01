@@ -32,7 +32,7 @@ public class Config extends OkaeriConfig {
         @CustomKey("prevent_fall_damage")
         public boolean preventFallDamage = true;
 
-        @Comment("Sounds to choose from in the menu of a pad. The first one is the default")
+        @Comment("Sounds in the 'Suggested' category. The first one is the default of every pad")
         @CustomKey("sounds")
         public List<String> sounds = new ArrayList<>(List.of(
                 "entity.firework_rocket.launch",
@@ -43,12 +43,6 @@ public class Config extends OkaeriConfig {
                 "block.piston.extend",
                 "item.trident.riptide_1"
         ));
-
-        @CustomKey("volume")
-        public float volume = 1.0f;
-
-        @CustomKey("pitch")
-        public float pitch = 1.0f;
 
         @Comment("Runs on every launch")
         @Comment("Placeholders: %player%, %pad%, any PlaceholderAPI placeholder (if installed)")
@@ -120,6 +114,9 @@ public class Config extends OkaeriConfig {
         @Comment("Placeholders: %pad%")
         @CustomKey("pad_deleted")
         public String padDeleted = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <green>Pad <white>#%pad%<green> deleted.";
+
+        @CustomKey("type_search")
+        public String typeSearch = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <white>Type a name in chat to search. <gray>Type <white>cancel<gray> to go back.";
 
         @CustomKey("menu_failed")
         public String menuFailed = "<gray>[<bold><white>S<aqua>LP</bold><gray>] <red>The menu could not be opened. Check the console.";

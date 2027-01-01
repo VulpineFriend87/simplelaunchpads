@@ -2,13 +2,11 @@ package top.vulpine.simpleLaunchPads.launch;
 
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import top.vulpine.commons.log.LogAction;
 import top.vulpine.commons.log.Logger;
 import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
-import top.vulpine.simpleLaunchPads.config.Config;
 import top.vulpine.simpleLaunchPads.pad.Pad;
 import top.vulpine.simpleLaunchPads.util.PermissionChecker;
 
@@ -22,10 +20,6 @@ import java.util.concurrent.TimeUnit;
  * Launches players, and keeps them safe until they land.
  */
 public class Launcher {
-
-    public static final String DEFAULT_SOUND = "default";
-
-    public static final String NO_SOUND = "none";
 
     /** How long a player cannot be launched again, in nanoseconds. */
     private static final long COOLDOWN = TimeUnit.MILLISECONDS.toNanos(500);
@@ -152,7 +146,7 @@ public class Launcher {
             }
         }
 
-        playSound(player, soundOf(pad));
+        plugin.getSound().launch(player, pad);
         plugin.getActions().run(player, plugin.getConfiguration().launch.actions,
                 Map.of("pad", String.valueOf(pad.id)));
 
@@ -194,38 +188,6 @@ public class Launcher {
         return player.isOnGround()
                 ? location.clone().subtract(0, GROUND_DEPTH, 0).getBlock().getType().getSlipperiness()
                 : 1;
-    }
-
-    /**
-     * @param pad the pad
-     * @return the key of its sound, or null for none
-     */
-    public String soundOf(Pad pad) {
-
-        List<String> sounds = plugin.getConfiguration().launch.sounds;
-
-        if (pad.sound.equals(DEFAULT_SOUND)) {
-            return sounds.isEmpty() ? null : sounds.get(0);
-        }
-
-        return pad.sound.equals(NO_SOUND) ? null : pad.sound;
-    }
-
-    /**
-     * Plays a launch sound that follows a player.
-     *
-     * @param player the player
-     * @param sound the key of the sound, or null for none
-     */
-    public void playSound(Player player, String sound) {
-
-        if (sound == null) {
-            return;
-        }
-
-        Config.Launch config = plugin.getConfiguration().launch;
-
-        player.getWorld().playSound(player, sound, SoundCategory.PLAYERS, config.volume, config.pitch);
     }
 
     /**

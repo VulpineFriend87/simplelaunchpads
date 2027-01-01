@@ -157,6 +157,17 @@ public class PadManager {
     }
 
     /**
+     * Saves the settings of a pad, if it was not deleted.
+     *
+     * @param pad the pad
+     */
+    public synchronized void update(Pad pad) {
+        if (exists(pad)) {
+            save(pad);
+        }
+    }
+
+    /**
      * Adds blocks to a pad, without the ones that belong to another.
      *
      * @param pad the pad

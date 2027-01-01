@@ -44,7 +44,7 @@ Right click a pad with the wand to open its settings.
 |------------|----------------------------------------------------------------------------|
 | Editor     | Changes the direction, the distance, the height or the target              |
 | Blocks     | Hold right click over blocks next to the pad to add them, right click its blocks to remove them |
-| Sound      | The sound of the launch                                                    |
+| Sound      | Any sound of the game, its volume and its pitch                            |
 | Permission | Public, or restricted to `simplelaunchpads.pad.<id>`                       |
 | Delete     | Shift + click to delete the pad                                            |
 
@@ -57,6 +57,10 @@ Each saved pad has its own color, the same for its outline, its path and its lan
 | Red       | Out of reach, also for saved pads          |
 
 Pads do not launch players who are holding the wand.
+
+### Sounds
+
+Sounds are grouped by category, then by block, mob or item. Left click to listen, right click to choose. Search looks for a name typed in chat.
 
 ## Commands
 
