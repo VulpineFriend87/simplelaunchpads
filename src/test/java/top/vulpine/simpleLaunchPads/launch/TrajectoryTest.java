@@ -10,6 +10,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Trajectory")
@@ -89,6 +91,67 @@ class TrajectoryTest {
         }
 
         assertEquals(0, position.distance(new Vector(x, y, z)), 1e-6);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"49,2,1,true", "49,4,1,true", "49,8,1,true", "49,4,1,false", "48,4,-1,true", "96,4,1,true", "60,1,0,false"})
+    @DisplayName("players who hold the movement keys land on the target without a correction")
+    void steered(double distance, double height, double heading, boolean sprinting) {
+
+        Vector end = new Vector(distance, 0, 0);
+        Vector thrust = Trajectory.thrust(new Vector(heading, 0, 0), sprinting);
+        Trajectory trajectory = Trajectory.solve(end, height).steered(thrust);
+        int pushes = trajectory.pushes(0.6);
+        int whole = (int) trajectory.getTicks();
+
+        Vector position = new Vector();
+        Vector step = trajectory.push(0.6).add(thrust);
+        Vector before = step;
+
+        for (int tick = 0; tick <= whole; tick++) {
+
+            if (tick >= 1) {
+                before = step;
+                step = tick <= pushes ? trajectory.glide(tick).add(thrust) : next(step, trajectory).add(thrust);
+            }
+
+            position.add(step.clone().multiply(tick == whole ? trajectory.getTicks() - whole : 1));
+
+            if (tick > pushes + 1 && tick < whole) {
+                assertEquals(0, Trajectory.thrustBetween(before, step).distance(thrust), 1e-9);
+                assertNull(trajectory.correct(position, step, thrust, end, 1));
+            }
+        }
+
+        assertEquals(0, position.distance(end), 0.5);
+    }
+
+    @Test
+    @DisplayName("a miss is corrected early in the flight and never right before the landing")
+    void correction() {
+
+        Vector end = new Vector(49, 0, 0);
+        Trajectory trajectory = Trajectory.solve(end, 4);
+        List<Vector> points = trajectory.points();
+        Vector beyond = new Vector(3, 0, 0);
+
+        for (int tick : new int[]{8, points.size() - 5}) {
+
+            Vector position = points.get(tick).clone().add(beyond);
+            Vector step = points.get(tick).clone().subtract(points.get(tick - 1));
+            Vector speed = trajectory.correct(position, step, new Vector(), end, 0);
+
+            if (tick == 8) {
+                assertNotNull(speed);
+                assertTrue(speed.getX() < step.getX() * 0.91);
+            } else {
+                assertNull(speed);
+            }
+        }
+    }
+
+    private static Vector next(Vector speed, Trajectory trajectory) {
+        return new Vector(speed.getX() * 0.91, (speed.getY() - trajectory.getGravity()) * 0.98, speed.getZ() * 0.91);
     }
 
 }

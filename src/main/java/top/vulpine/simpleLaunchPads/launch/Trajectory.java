@@ -39,6 +39,14 @@ public final class Trajectory {
     /** The smallest miss worth a correction, in blocks. */
     private static final double MIN_CORRECTION = 0.75;
 
+    /** The shortest time a player is still in the air after a correction, in ticks. */
+    private static final int MIN_CORRECTION_TICKS = 6;
+
+    /** How much the movement keys speed up a player in the air, in blocks per tick. */
+    private static final double WALK_THRUST = 0.0196;
+
+    private static final double SPRINT_THRUST = 0.02548;
+
     /** A slower player was stopped by something, in blocks per tick. */
     private static final double MIN_SPEED = 0.2;
 
@@ -105,6 +113,34 @@ public final class Trajectory {
 
         return new Trajectory(new Vector(offset.getX() * scale, up, offset.getZ() * scale), ticks, hold, gravity,
                 top <= MAX_HEIGHT && distance <= MAX_DISTANCE);
+    }
+
+    /**
+     * @param heading where the player goes, of length 1, or zero for a player who stands still
+     * @param sprinting whether the player sprints
+     * @return how much the movement keys speed up the player in the air each tick
+     */
+    public static Vector thrust(Vector heading, boolean sprinting) {
+        return heading.clone().multiply(sprinting ? SPRINT_THRUST : WALK_THRUST);
+    }
+
+    /**
+     * Finds the push that lands on the same point with the movement keys held. Only long pushes change.
+     *
+     * @param thrust how much the keys speed up the player each tick
+     * @return the path, which ends before the point if the keys are not held
+     */
+    public Trajectory steered(Vector thrust) {
+
+        if (hold == 1) {
+            return this;
+        }
+
+        double left = ticks - hold + 1;
+        double added = hold - 1 + travel(left) + drift(left);
+        Vector steered = across(velocity.clone()).subtract(thrust.clone().multiply(added / travel(ticks, hold)));
+
+        return new Trajectory(limit(steered).setY(velocity.getY()), ticks, hold, gravity, reachable);
     }
 
     public boolean isReachable() {
@@ -184,16 +220,18 @@ public final class Trajectory {
      *
      * @param position where the player is
      * @param step their last movement
+     * @param thrust how much the movement keys speed them up each tick
      * @param end where they have to land
      * @param ahead how many more movements they make before the speed reaches them
      * @return the speed, or null if they already land there or something stopped them
      */
-    Vector correct(Vector position, Vector step, Vector end, int ahead) {
+    Vector correct(Vector position, Vector step, Vector thrust, Vector end, int ahead) {
 
         Vector at = position.clone();
-        Vector speed = next(step);
+        Vector speed = next(step).add(thrust);
         double ticks = ticksUntil(speed.getY(), end.getY() - at.getY(), gravity);
-        double off = across(end.clone().subtract(at).subtract(speed.clone().multiply(travel(ticks)))).length();
+        double off = across(end.clone().subtract(at).subtract(speed.clone().multiply(travel(ticks)))
+                .subtract(thrust.clone().multiply(drift(ticks)))).length();
 
         if (off < MIN_CORRECTION || across(step.clone()).length() < MIN_SPEED) {
             return null;
@@ -201,22 +239,41 @@ public final class Trajectory {
 
         for (int i = 0; i < ahead; i++) {
             at.add(speed);
-            speed = next(speed);
+            speed = next(speed).add(thrust);
         }
 
         ticks = ticksUntil(speed.getY(), end.getY() - at.getY(), gravity);
 
-        if (ticks < 1) {
+        if (ticks < MIN_CORRECTION_TICKS) {
             return null;
         }
 
-        Vector corrected = across(end.clone().subtract(at)).multiply(1 / travel(ticks));
+        Vector corrected = across(end.clone().subtract(at).subtract(thrust.clone().multiply(drift(ticks))))
+                .multiply(1 / travel(ticks)).subtract(thrust);
 
-        if (corrected.length() > MAX_SPEED) {
-            corrected.multiply(MAX_SPEED / corrected.length());
-        }
+        return limit(corrected).setY(speed.getY());
+    }
 
-        return corrected.setY(speed.getY());
+    /**
+     * Finds how much the movement keys sped up a player between two movements in the air.
+     *
+     * @param before the first movement
+     * @param step the one after it
+     * @return the speed added in a tick, never more than the keys can add
+     */
+    static Vector thrustBetween(Vector before, Vector step) {
+
+        Vector thrust = across(step.clone().subtract(before.clone().multiply(HORIZONTAL_DRAG)));
+        double length = thrust.length();
+
+        return length > SPRINT_THRUST ? thrust.multiply(SPRINT_THRUST / length) : thrust;
+    }
+
+    private static Vector limit(Vector speed) {
+
+        double length = speed.length();
+
+        return length > MAX_SPEED ? speed.multiply(MAX_SPEED / length) : speed;
     }
 
     private Vector next(Vector speed) {
@@ -370,6 +427,11 @@ public final class Trajectory {
     /** The distance covered by a player who starts at one block per tick from the ground. */
     private static double groundTravel(double ticks, double slipperiness) {
         return 1 + (travel(ticks) - 1) * slipperiness;
+    }
+
+    /** The distance added by one block per tick of speed in each tick after the first. */
+    private static double drift(double ticks) {
+        return (ticks - travel(ticks)) / (1 - HORIZONTAL_DRAG);
     }
 
     /** The distance covered by a player who starts at one block per tick. */

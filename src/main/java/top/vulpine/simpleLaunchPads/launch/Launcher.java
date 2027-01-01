@@ -140,7 +140,9 @@ public class Launcher {
             return;
         }
 
-        Trajectory trajectory = pad.launch(start, lastMovement(player).heading());
+        Vector heading = lastMovement(player).heading();
+        Trajectory path = pad.launch(start, heading);
+        Trajectory trajectory = path.steered(Trajectory.thrust(heading, player.isSprinting()));
         double slipperiness = slipperiness(player, start);
 
         player.setFallDistance(0);
@@ -167,7 +169,7 @@ public class Launcher {
         }
 
         if (pushes > 0) {
-            flights.put(player.getUniqueId(), new Flight(end(start, trajectory), trajectory,
+            flights.put(player.getUniqueId(), new Flight(end(start, path), trajectory,
                     player.getVelocity().getY(), pushes));
         }
 

@@ -38,6 +38,9 @@ final class Flight {
 
     private Vector step;
 
+    /** How much the movement keys speed up the player, as of the last movement. */
+    private Vector thrust = new Vector();
+
     /**
      * @param end where the player has to land
      * @param trajectory the path of the player
@@ -68,7 +71,14 @@ final class Flight {
         }
 
         this.position = to.toVector();
-        this.step = position.clone().subtract(from.toVector());
+
+        Vector next = position.clone().subtract(from.toVector());
+
+        if (step != null) {
+            this.thrust = Trajectory.thrustBetween(step, next);
+        }
+
+        this.step = next;
 
         return ++movements == check;
     }
@@ -80,7 +90,7 @@ final class Flight {
 
         this.check = movements + delay + MOVEMENTS - 1;
 
-        return trajectory.correct(position, step, end, delay - 1);
+        return trajectory.correct(position, step, thrust, end, delay - 1);
     }
 
 }
