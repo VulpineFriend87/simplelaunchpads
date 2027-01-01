@@ -78,6 +78,7 @@ public final class PadMenu extends MenuView<Pad> {
     private void delete(MenuClick click, Pad pad) {
 
         if (!click.shift()) {
+            plugin.getFeedback().refuse(click.player());
             return;
         }
 

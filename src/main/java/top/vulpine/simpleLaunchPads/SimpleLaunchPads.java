@@ -197,6 +197,7 @@ public final class SimpleLaunchPads extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new WandListener(this), this);
         getServer().getPluginManager().registerEvents(prompt, this);
         getServer().getPluginManager().registerEvents(sound, this);
+        getServer().getPluginManager().registerEvents(feedback, this);
 
         new UpdateNotifier(this, "simplelaunchpads",
                 "<gray>[<b><white>S<aqua>LP<gray></b>] <white>A new version of SimpleLaunchPads is available! <gray>(<st>%current%</st> <aqua>%new%<gray>)");
