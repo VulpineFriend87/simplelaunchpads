@@ -40,13 +40,21 @@ The path is **green** when it is clear, **yellow** when there are blocks in the 
 - **Free direction:** players fly in the direction they're moving (always for the same distance). The editor draws a ring where they can land.
 - **Fixed target:** Every player ends up on the same spot. The editor draws the path to that spot.
 
+![Free direction](images/free.gif)
+
+![Fixed target](images/target.gif)
+
 🤸 A free direction with distance 0 is a trampoline.
+
+![Trampoline](images/trampoline.gif)
 
 ## Particles
 
 Styles are pre-made particles (Electric, Flame or Rainbow). To create your own you select the particle, the colour, the shape and amount for the blocks, the launch and the flight.
 
 The available shapes are square, chase, spiral, wave, circle, fountain and scatter.
+
+![Shapes](images/shapes.gif)
 
 ## Configuration
 
