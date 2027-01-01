@@ -2,55 +2,34 @@
 <img alt="Works on Paper 1.21+" src="https://img.shields.io/badge/Paper-1.21%2B-white?style=for-the-badge">
 <img alt="Requires Java 21+" src="https://img.shields.io/badge/Java-21%2B-white?style=for-the-badge">
 
-SimpleLaunchPads turns any block into a launch pad. Players who step on it are launched in the direction they are moving, or to a fixed point. Pads are created and edited in-game with a wand, and the landing is drawn in particles while you aim.
+SimpleLaunchPads turns any block into a launch pad. Build it in-game, see the landing before you save and customize every sound and particle.
 
 ## Features
 
-- **In-Game Editor:** Aim with the crosshair, scroll for the height, click to save.
+- **In-Game Editor:** See where players will land while you build a pad.
 - **Any Block:** Pressure plates, slime, slabs, or any other block. A pad can have more than one.
-- **Free Direction or Fixed Target:** Launch players where they are heading, or always to the same point.
-- **Accurate Landings:** Up to 96 blocks away, without fall damage.
-- **Sounds & Particles:** Any sound and particle of the game, chosen in a menu for each pad.
-- **Permissions:** A pad can be public or restricted.
+- **Free Direction or Fixed Target:** Launch players where they are heading, or always to the same point independently of where they are heading.
+- **Accurate Landings:** Reach any point up to 96 blocks away.
+- **No Fall Damage:** Players land safely after every launch.
+- **Sounds & Particles:** Any sound and particle of the game.
+- **Permissions:** A pad can be usable without permissions or restricted.
 - **Folia Support:** Works on Paper, Purpur and Folia.
 
-## Create your first pad
+## Create a pad
 
 1. Run `/slp wand`.
-2. Right click a block. This is the pad.
-3. Look at where players land, and right click. Scroll to change the height.
+2. Right click a block (or hold right click to select more than one block).
+3. Aim at the landing point and right click to place it. Scroll to change the height.
 4. Left click to save.
-
-Players are launched in the direction they are moving, as far as the point you chose. To launch everyone to that exact point, press F before step 3.
-
-Step on the pad to try it. Put the wand away first: pads do not launch players who hold it.
-
-For a pad with more blocks, hold right click in step 2 and move the crosshair over them.
+5. Put the wand away and step on the pad.
 
 ## Edit a pad
 
-Right click a pad with the wand to open its menu.
+Right click a pad with the wand to open its menu, or open it from anywhere with `/slp list`. You can change the launch in the editor, add or remove blocks, and customize the sound and particles. A pad can also be restricted to players with the `simplelaunchpads.pad.<id>` permission.
 
-| Button      | Description                                        |
-|-------------|----------------------------------------------------|
-| Editor      | Landing, height and direction                      |
-| Blocks      | Add or remove blocks                               |
-| Sound       | Sound, volume and pitch                            |
-| Particles   | On the blocks, at the launch and in flight         |
-| Permission  | Public, or only with `simplelaunchpads.pad.<id>`   |
-| Delete      | Shift + click                                      |
+## Editor
 
-`/slp list` opens the same menus from anywhere.
-
-## Editor controls
-
-| Control            | Description                     |
-|--------------------|---------------------------------|
-| Right click        | Moves or places the landing     |
-| Scroll             | Changes the height              |
-| F                  | Free direction or fixed target  |
-| Left click         | Saves                           |
-| Shift + left click | Cancels                         |
+Right click to move the landing with your crosshair and right click again to place it. Scroll to change the height of the launch, and press F to switch between free direction and fixed target. Left click saves the pad, shift + left click cancels.
 
 The path is **green** when it is clear, **yellow** when there are blocks in the way, and **red** when the landing is out of reach.
 
@@ -59,23 +38,13 @@ The path is **green** when it is clear, **yellow** when there are blocks in the 
 - **Free direction:** Players fly in the direction they are moving, always for the same distance. The editor draws a ring where they can land. Players who stand still go straight up.
 - **Fixed target:** Every player lands on the same point. The editor draws the path to it.
 
-A free direction with distance 0 is a trampoline.
+🤸 A free direction with distance 0 is a trampoline.
 
 ## Particles
 
 Styles are ready-made particles, such as Electric, Flame or Rainbow. To make your own, choose the particle, color, shape and amount for the blocks, the launch and the flight.
 
-| Shape    | Description                                |
-|----------|--------------------------------------------|
-| Square   | The outline of the blocks                  |
-| Chase    | Lines that run along the outline           |
-| Spiral   | Lines that rise around the blocks          |
-| Wave     | The outline, moving up and down            |
-| Circle   | A circle in each block                     |
-| Fountain | Jets from the blocks                       |
-| Scatter  | Random points over the blocks              |
-
-The particles on the blocks are hidden while you hold the wand.
+The available shapes are square, chase, spiral, wave, circle, fountain and scatter.
 
 ## Configuration
 
@@ -94,7 +63,7 @@ The particles on the blocks are hidden while you hold the wand.
 | `/slp list`   | Opens the list of pads              |
 | `/slp reload` | Reloads all the files               |
 
-`/simplelaunchpads` works too.
+Every command is also available as `/simplelaunchpads`.
 
 ## Permissions
 
