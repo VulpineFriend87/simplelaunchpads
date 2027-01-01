@@ -7,6 +7,7 @@ import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.yaml.bukkit.YamlBukkitConfigurer;
 import eu.okaeri.configs.yaml.bukkit.serdes.SerdesBukkit;
 import lombok.Getter;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.BukkitLamp;
@@ -79,6 +80,8 @@ public final class SimpleLaunchPads extends JavaPlugin {
     private StyleMenu styleMenu;
 
     private static final String MODRINTH = "https://modrinth.com/plugin/simplelaunchpads";
+
+    private static final int PLUGIN_ID = 36413;
 
     private static final String MINIMUM = "1.21";
 
@@ -175,6 +178,9 @@ public final class SimpleLaunchPads extends JavaPlugin {
         getServer().getPluginManager().registerEvents(prompt, this);
         getServer().getPluginManager().registerEvents(sound, this);
         getServer().getPluginManager().registerEvents(feedback, this);
+
+        Logger.debug(Action.SETUP, "Initializing metrics...");
+        new Metrics(this, PLUGIN_ID);
 
         new UpdateNotifier(this, "simplelaunchpads",
                 "<gray>[<b><white>S<aqua>LP<gray></b>] <white>A new version of SimpleLaunchPads is available! <gray>(<st>%current%</st> <aqua>%new%<gray>)");
