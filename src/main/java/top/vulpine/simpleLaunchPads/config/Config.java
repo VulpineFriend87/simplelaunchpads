@@ -23,6 +23,10 @@ import java.util.Map;
 @Header("")
 public class Config extends OkaeriConfig {
 
+    @Comment("Particles of new pads, from styles.yml. Leave empty for none")
+    @CustomKey("default_style")
+    public String defaultStyle = "electric";
+
     @CustomKey("launch")
     public Launch launch = new Launch();
 
@@ -31,10 +35,6 @@ public class Config extends OkaeriConfig {
         @Comment("If true, players take no fall damage when they land after a launch")
         @CustomKey("prevent_fall_damage")
         public boolean preventFallDamage = true;
-
-        @Comment("Particles of new pads, from styles.yml. Leave empty for none")
-        @CustomKey("style")
-        public String style = "electric";
 
         @Comment("Runs on every launch")
         @Comment("Placeholders: %player%, %pad%, any PlaceholderAPI placeholder (if installed)")

@@ -296,7 +296,7 @@ public class Editor {
         if (changing == null) {
 
             Pad pad = Pad.at(selection.getPositions());
-            pad.effects = plugin.getStyles().ofNewPads(plugin.getConfiguration().launch.style);
+            pad.effects = plugin.getStyles().ofNewPads(plugin.getConfiguration().defaultStyle);
 
             startAim(player, pad);
 
