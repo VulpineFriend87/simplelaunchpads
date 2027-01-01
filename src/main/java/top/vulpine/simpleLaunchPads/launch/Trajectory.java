@@ -13,38 +13,57 @@ public final class Trajectory {
     /** The fastest speed every supported client accepts, in blocks per tick. */
     public static final double MAX_SPEED = 3.9;
 
-    private static final double GRAVITY = 0.08;
+    public static final double GRAVITY = 0.08;
+
+    private static final double MIN_GRAVITY = 1e-4;
+
+    /** The fastest a player lands, in blocks per tick. Faster players slide past the landing. */
+    private static final double MAX_LANDING_SPEED = 1;
+
+    /** How long a path goes on after the last push at least, in ticks, so it can be corrected. */
+    private static final int GLIDE = 18;
 
     private static final double VERTICAL_DRAG = 0.98;
 
     private static final double HORIZONTAL_DRAG = 0.91;
 
     /** How high a player gets at the fastest speed. */
-    public static final double MAX_HEIGHT = heightOf(MAX_SPEED);
+    public static final double MAX_HEIGHT = heightOf(MAX_SPEED, GRAVITY);
 
-    /** How many ticks after the push the speed can be set again. */
-    public static final int GLIDE_TICKS = 2;
+    /** The longest launch, in blocks. */
+    public static final double MAX_DISTANCE = 96;
+
+    /** How many ticks the speed is set again after a single push that friction slows down. */
+    private static final int GLIDE_TICKS = 2;
 
     /** The smallest miss worth a correction, in blocks. */
     private static final double MIN_CORRECTION = 0.75;
 
-    /** A bigger miss means that something stopped the player, in blocks. */
-    private static final double MAX_CORRECTION = 8;
+    /** A slower player was stopped by something, in blocks per tick. */
+    private static final double MIN_SPEED = 0.2;
 
     private final Vector velocity;
 
     private final double ticks;
 
+    /** How long the forward speed stays the same, in ticks. */
+    private final int hold;
+
+    private final double gravity;
+
     private final boolean reachable;
 
-    private Trajectory(Vector velocity, double ticks, boolean reachable) {
+    private Trajectory(Vector velocity, double ticks, int hold, double gravity, boolean reachable) {
         this.velocity = velocity;
         this.ticks = ticks;
+        this.hold = hold;
+        this.gravity = gravity;
         this.reachable = reachable;
     }
 
     /**
-     * Finds the push that lands on a point.
+     * Finds the path that lands on a point. An arc that is too short for the distance, or that ends too fast,
+     * has less gravity. Then the push gets longer.
      *
      * @param offset the landing point, relative to the start
      * @param height blocks between the top of the arc and the higher of its two ends
@@ -53,28 +72,39 @@ public final class Trajectory {
     public static Trajectory solve(Vector offset, double height) {
 
         double top = Math.max(offset.getY(), 0) + height;
-        double up = verticalSpeed(top);
-        double ticks = ticksUntil(up, offset.getY());
+        double gravity = GRAVITY;
+        double up = verticalSpeed(top, gravity);
+        double ticks = ticksUntil(up, offset.getY(), gravity);
 
         double distance = Math.hypot(offset.getX(), offset.getZ());
-        double forward = distance / travel(ticks);
+        double needed = distance / MAX_SPEED;
+        int hold = 1;
 
-        boolean reachable = top <= MAX_HEIGHT && forward <= MAX_SPEED;
-        double scale = distance == 0 ? 0 : forward / distance;
+        if (!isLongEnough(ticks, needed)) {
 
-        return new Trajectory(new Vector(offset.getX() * scale, up, offset.getZ() * scale), ticks, reachable);
-    }
+            double natural = ticks;
+            double longer = Math.max(natural, GLIDE);
 
-    /**
-     * @param rise how high the landing is above the start, in blocks
-     * @param height blocks between the top of the arc and the higher of its two ends
-     * @return the longest distance a player can be launched to, 0 if the arc is too high
-     */
-    public static double reach(double rise, double height) {
+            while (needed > travel(longer, hold)) {
+                hold++;
+                longer = Math.max(natural, hold - 1 + GLIDE);
+            }
 
-        double top = Math.max(rise, 0) + height;
+            if (hold == 1) {
+                longer = ticksFor(natural, needed);
+            }
 
-        return top > MAX_HEIGHT ? 0 : MAX_SPEED * travel(ticksUntil(verticalSpeed(top), rise));
+            if (longer > natural) {
+                gravity = gravityFor(top, offset.getY(), longer);
+                up = verticalSpeed(top, gravity);
+                ticks = ticksUntil(up, offset.getY(), gravity);
+            }
+        }
+
+        double scale = 1 / travel(ticks, hold);
+
+        return new Trajectory(new Vector(offset.getX() * scale, up, offset.getZ() * scale), ticks, hold, gravity,
+                top <= MAX_HEIGHT && distance <= MAX_DISTANCE);
     }
 
     public boolean isReachable() {
@@ -90,21 +120,27 @@ public final class Trajectory {
 
     /**
      * Finds the speed that starts the path. Friction slows the first tick of a player on the ground,
-     * so the push is stronger for them.
+     * so a single push is stronger for them.
      *
      * @param slipperiness how slippery the ground is, 1 for a player in the air
      * @return the speed of the push
      */
     public Vector push(double slipperiness) {
-        return forward(Math.min(pushSpeed(slipperiness), MAX_SPEED), velocity.getY());
+        return hold > 1 ? velocity.clone() : forward(Math.min(pushSpeed(slipperiness), MAX_SPEED), velocity.getY());
     }
 
     /**
      * @param slipperiness how slippery the ground is, 1 for a player in the air
-     * @return true if friction asks for a push above the fastest speed
+     * @return how many ticks after the push the speed has to be set again
      */
-    public boolean needsGlide(double slipperiness) {
-        return ticks > GLIDE_TICKS + 1 && pushSpeed(slipperiness) > MAX_SPEED;
+    public int pushes(double slipperiness) {
+
+        // One more than the push lasts makes up for a late one.
+        if (hold > 1) {
+            return Math.min(hold, (int) (MAX_DISTANCE / MAX_SPEED) + 1);
+        }
+
+        return ticks > GLIDE_TICKS + 1 && pushSpeed(slipperiness) > MAX_SPEED ? GLIDE_TICKS : 0;
     }
 
     /**
@@ -115,16 +151,32 @@ public final class Trajectory {
      */
     public Vector glide(int tick) {
 
-        double left = speed() * travel(ticks) - MAX_SPEED;
-        double forward = Math.min(left / travel(ticks - 1), MAX_SPEED);
-        double up = fall(velocity.getY());
-
-        for (int i = 1; i < tick; i++) {
-            forward *= HORIZONTAL_DRAG;
-            up = fall(up);
+        if (hold > 1) {
+            return speedAt(tick);
         }
 
-        return forward(forward, up);
+        double left = speed() * travel(ticks) - MAX_SPEED;
+        double forward = Math.min(left / travel(ticks - 1), MAX_SPEED);
+
+        return forward(forward * Math.pow(HORIZONTAL_DRAG, tick - 1), speedAt(tick).getY());
+    }
+
+    private Vector speedAt(int tick) {
+
+        double up = velocity.getY();
+
+        for (int i = 0; i < tick; i++) {
+            up = fall(up, gravity);
+        }
+
+        return forward(speed() * Math.pow(HORIZONTAL_DRAG, Math.max(0, tick - hold + 1)), up);
+    }
+
+    /**
+     * @return how fast a player on the path falls, {@link #GRAVITY} for a path that needs no change
+     */
+    public double getGravity() {
+        return gravity;
     }
 
     /**
@@ -136,14 +188,14 @@ public final class Trajectory {
      * @param ahead how many more movements they make before the speed reaches them
      * @return the speed, or null if they already land there or something stopped them
      */
-    static Vector correct(Vector position, Vector step, Vector end, int ahead) {
+    Vector correct(Vector position, Vector step, Vector end, int ahead) {
 
         Vector at = position.clone();
         Vector speed = next(step);
-        double ticks = ticksUntil(speed.getY(), end.getY() - at.getY());
+        double ticks = ticksUntil(speed.getY(), end.getY() - at.getY(), gravity);
         double off = across(end.clone().subtract(at).subtract(speed.clone().multiply(travel(ticks)))).length();
 
-        if (off < MIN_CORRECTION || off > MAX_CORRECTION) {
+        if (off < MIN_CORRECTION || across(step.clone()).length() < MIN_SPEED) {
             return null;
         }
 
@@ -152,7 +204,7 @@ public final class Trajectory {
             speed = next(speed);
         }
 
-        ticks = ticksUntil(speed.getY(), end.getY() - at.getY());
+        ticks = ticksUntil(speed.getY(), end.getY() - at.getY(), gravity);
 
         if (ticks < 1) {
             return null;
@@ -160,11 +212,15 @@ public final class Trajectory {
 
         Vector corrected = across(end.clone().subtract(at)).multiply(1 / travel(ticks));
 
-        return corrected.length() > MAX_SPEED ? null : corrected.setY(speed.getY());
+        if (corrected.length() > MAX_SPEED) {
+            corrected.multiply(MAX_SPEED / corrected.length());
+        }
+
+        return corrected.setY(speed.getY());
     }
 
-    private static Vector next(Vector speed) {
-        return new Vector(speed.getX() * HORIZONTAL_DRAG, fall(speed.getY()), speed.getZ() * HORIZONTAL_DRAG);
+    private Vector next(Vector speed) {
+        return new Vector(speed.getX() * HORIZONTAL_DRAG, fall(speed.getY(), gravity), speed.getZ() * HORIZONTAL_DRAG);
     }
 
     private static Vector across(Vector vector) {
@@ -190,50 +246,38 @@ public final class Trajectory {
      * @return the path relative to the start, one point per tick and one where it ends
      */
     public List<Vector> points() {
-        return points(0);
-    }
-
-    /**
-     * @param after how long the path goes on after its end, in ticks
-     * @return the path relative to the start, one point per tick and one where it ends
-     */
-    public List<Vector> points(int after) {
-
-        double ticks = this.ticks + after;
 
         List<Vector> points = new ArrayList<>();
         Vector position = new Vector();
-        Vector speed = velocity.clone();
 
         points.add(position.clone());
 
         for (int tick = 0; tick < (int) ticks; tick++) {
-            position.add(speed);
+            position.add(speedAt(tick));
             points.add(position.clone());
-            speed = next(speed);
         }
 
-        points.add(position.clone().add(speed.multiply(ticks - (int) ticks)));
+        points.add(position.clone().add(speedAt((int) ticks).multiply(ticks - (int) ticks)));
 
         return points;
     }
 
-    private static double fall(double up) {
-        return (up - GRAVITY) * VERTICAL_DRAG;
+    private static double fall(double up, double gravity) {
+        return (up - gravity) * VERTICAL_DRAG;
     }
 
-    private static double heightOf(double up) {
+    private static double heightOf(double up, double gravity) {
 
         double height = 0;
 
-        for (double speed = up; speed > 0; speed = fall(speed)) {
+        for (double speed = up; speed > 0; speed = fall(speed, gravity)) {
             height += speed;
         }
 
         return height;
     }
 
-    private static double verticalSpeed(double height) {
+    private static double verticalSpeed(double height, double gravity) {
 
         double low = 0;
         double high = MAX_SPEED;
@@ -242,7 +286,7 @@ public final class Trajectory {
 
             double middle = (low + high) / 2;
 
-            if (heightOf(middle) < height) {
+            if (heightOf(middle, gravity) < height) {
                 low = middle;
             } else {
                 high = middle;
@@ -253,12 +297,12 @@ public final class Trajectory {
     }
 
     /** The time until a player comes down to a height, or to the top of the arc if it is below it. */
-    private static double ticksUntil(double up, double height) {
+    private static double ticksUntil(double up, double height, double gravity) {
 
         double y = 0;
         int tick = 0;
 
-        for (double speed = up; ; speed = fall(speed)) {
+        for (double speed = up; ; speed = fall(speed, gravity)) {
 
             if (speed < 0 && y + speed <= height) {
                 return tick + Math.max(0, (height - y) / speed);
@@ -267,6 +311,60 @@ public final class Trajectory {
             y += speed;
             tick++;
         }
+    }
+
+    /** The strongest gravity with which an arc lasts long enough. */
+    private static double gravityFor(double top, double height, double ticks) {
+
+        double low = MIN_GRAVITY;
+        double high = GRAVITY;
+
+        for (int i = 0; i < 40; i++) {
+
+            double middle = (low + high) / 2;
+
+            if (ticksUntil(verticalSpeed(top, middle), height, middle) < ticks) {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
+
+        return low;
+    }
+
+    /** Whether a single push covers a distance, as a part of the fastest speed, and is slow enough at its end. */
+    private static boolean isLongEnough(double ticks, double needed) {
+
+        double covered = travel(ticks);
+
+        return needed <= covered
+                && needed * MAX_SPEED / covered * Math.pow(HORIZONTAL_DRAG, ticks) <= MAX_LANDING_SPEED;
+    }
+
+    /** The shortest time in which a single push is enough. */
+    private static double ticksFor(double shortest, double needed) {
+
+        double low = shortest;
+        double high = GLIDE;
+
+        for (int i = 0; i < 40; i++) {
+
+            double middle = (low + high) / 2;
+
+            if (isLongEnough(middle, needed)) {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
+
+        return high;
+    }
+
+    /** The distance covered by a player who stays at one block per tick for some ticks. */
+    private static double travel(double ticks, int hold) {
+        return hold - 1 + travel(ticks - hold + 1);
     }
 
     /** The distance covered by a player who starts at one block per tick from the ground. */

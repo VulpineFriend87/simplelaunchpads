@@ -11,6 +11,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import top.vulpine.simpleLaunchPads.SimpleLaunchPads;
 import top.vulpine.simpleLaunchPads.pad.Pad;
 import top.vulpine.simpleLaunchPads.pad.Surface;
@@ -100,6 +101,11 @@ public class LaunchListener implements Listener {
         if (plugin.getConfiguration().launch.preventFallDamage && plugin.getLauncher().isLaunched(player)) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        plugin.getLauncher().stop(event.getPlayer());
     }
 
     @EventHandler

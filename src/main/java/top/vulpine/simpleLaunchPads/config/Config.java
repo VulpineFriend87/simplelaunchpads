@@ -169,9 +169,8 @@ public class Config extends OkaeriConfig {
         @CustomKey("status_too_high")
         public String statusTooHigh = "<red>Landing too high";
 
-        @Comment("%status% at the lowest height that reaches the landing")
         @CustomKey("lowest_height")
-        public String lowestHeight = "<yellow>Lowest height for this distance";
+        public String lowestHeight = "<yellow>Lowest height";
 
         @CustomKey("highest_height")
         public String highestHeight = "<yellow>Highest height";

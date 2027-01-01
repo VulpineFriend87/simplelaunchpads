@@ -651,11 +651,10 @@ public class Editor {
     private String outOfReach(Aim aim) {
 
         Config.Messages messages = plugin.getConfiguration().messages;
-        double reach = aim.getReach();
 
-        return reach == 0
+        return aim.getDistance() <= Trajectory.MAX_DISTANCE
                 ? messages.statusTooHigh
-                : messages.statusOutOfReach.replace("%max%", String.format(Locale.ROOT, "%.0f", Math.floor(reach)));
+                : messages.statusOutOfReach.replace("%max%", String.format(Locale.ROOT, "%.0f", Trajectory.MAX_DISTANCE));
     }
 
     private Warning warningOf(Player player) {

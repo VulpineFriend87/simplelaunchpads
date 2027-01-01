@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class Aim {
 
-    private static final double VIEW_DISTANCE = 96;
+    private static final double VIEW_DISTANCE = Trajectory.MAX_DISTANCE;
 
     private static final double PLAYER_HEIGHT = 1.8;
 
@@ -42,9 +42,6 @@ public class Aim {
     private double distance;
 
     private double height;
-
-    /** The height before it was raised to reach the landing. */
-    private double wantedHeight;
 
     private Vector landing;
 
@@ -76,7 +73,7 @@ public class Aim {
         this.start = pad.center(world);
         this.direction = pad.direction;
         this.distance = saved ? pad.distance : NEW_DISTANCE;
-        this.wantedHeight = saved ? pad.height : NEW_HEIGHT;
+        this.height = saved ? pad.height : NEW_HEIGHT;
         this.placedDistance = saved ? distance : null;
         this.placedLanding = saved && direction == Direction.TARGET
                 ? new Vector(pad.target.x, pad.target.y, pad.target.z)
@@ -240,7 +237,8 @@ public class Aim {
 
         if (direction == Direction.MOVEMENT) {
 
-            solve(new Vector(distance, 0, 0));
+            this.height = Math.min(height, maxHeight(0));
+            this.trajectory = FreeDirection.solve(new Vector(distance, 0, 0), height);
             this.blocked = false;
             return;
         }
@@ -248,30 +246,12 @@ public class Aim {
         Vector offset = landing.clone().subtract(start.toVector());
 
         if (!heightChosen) {
-            this.wantedHeight = defaultHeight(targetDistance());
+            this.height = defaultHeight(targetDistance());
         }
 
-        solve(offset);
-        this.blocked = trajectory.isReachable() && isBlocked(trajectory.points());
-    }
-
-    /** Takes the wanted height, or the lowest one above it that reaches the landing. */
-    private void solve(Vector offset) {
-
-        double highest = maxHeight(offset.getY());
-
-        this.height = Math.min(wantedHeight, highest);
+        this.height = Math.min(height, maxHeight(offset.getY()));
         this.trajectory = Trajectory.solve(offset, height);
-
-        for (double raised = height + 1; raised <= highest && !trajectory.isReachable(); raised++) {
-
-            Trajectory higher = Trajectory.solve(offset, raised);
-
-            if (higher.isReachable()) {
-                this.height = raised;
-                this.trajectory = higher;
-            }
-        }
+        this.blocked = trajectory.isReachable() && isBlocked(trajectory.points());
     }
 
     private static double maxHeight(double rise) {
@@ -291,18 +271,13 @@ public class Aim {
     public boolean raise(int blocks) {
 
         double raised = height + blocks;
-        boolean free = direction == Direction.MOVEMENT;
-        Vector offset = free ? new Vector(distance, 0, 0) : landing.clone().subtract(start.toVector());
+        double rise = direction == Direction.MOVEMENT ? 0 : landing.getY() - start.getY();
 
-        if (raised < MIN_HEIGHT || raised > maxHeight(offset.getY())) {
+        if (raised < MIN_HEIGHT || raised > maxHeight(rise)) {
             return false;
         }
 
-        if (trajectory.isReachable() && !Trajectory.solve(offset, raised).isReachable()) {
-            return false;
-        }
-
-        this.wantedHeight = raised;
+        this.height = raised;
         this.heightChosen = true;
 
         solve();
@@ -377,21 +352,6 @@ public class Aim {
 
     public Trajectory getTrajectory() {
         return trajectory;
-    }
-
-    /**
-     * @return the longest distance of a landing at this level, with the best height, or 0 if it is too high
-     */
-    public double getReach() {
-
-        double rise = direction == Direction.MOVEMENT ? 0 : landing.getY() - start.getY();
-        double reach = 0;
-
-        for (double raised = MIN_HEIGHT; raised <= maxHeight(rise); raised++) {
-            reach = Math.max(reach, Trajectory.reach(rise, raised));
-        }
-
-        return reach;
     }
 
     public double getHeight() {

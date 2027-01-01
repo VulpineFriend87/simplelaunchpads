@@ -27,6 +27,9 @@ public class Launcher {
     /** How long the next movement of a player who lands on a pad is waited for, in ticks. */
     private static final int LANDING_TICKS = 2;
 
+    /** How long after its end a path still has its own gravity, in ticks. */
+    private static final int LATE_TICKS = 10;
+
     /** The slowest movement that has a direction, in blocks. */
     private static final double MOVING = 0.01;
 
@@ -40,7 +43,10 @@ public class Launcher {
 
     private final Map<UUID, Movement> movements = new ConcurrentHashMap<>();
 
-    /** The long launches whose landing was not checked yet. */
+    /** The last path of each player in the air. */
+    private final Map<UUID, Trajectory> pushed = new ConcurrentHashMap<>();
+
+    /** The long launches whose landing is checked. */
     private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
 
     /**
@@ -138,14 +144,31 @@ public class Launcher {
         double slipperiness = slipperiness(player, start);
 
         player.setFallDistance(0);
+        Gravity.set(player, trajectory.getGravity());
         player.setVelocity(trajectory.push(slipperiness));
 
-        if (trajectory.needsGlide(slipperiness)) {
-            glide(player, trajectory);
+        int pushes = trajectory.pushes(slipperiness);
 
-            if (trajectory.isReachable()) {
-                flights.put(player.getUniqueId(), new Flight(end(start, trajectory), player.getVelocity().getY()));
-            }
+        flights.remove(player.getUniqueId());
+        pushed.put(player.getUniqueId(), trajectory);
+
+        for (int i = 1; i <= pushes; i++) {
+            int tick = i;
+            plugin.getScheduler().runAtEntityLater(player, () -> push(player, trajectory, tick), tick);
+        }
+
+        if (trajectory.getGravity() < Trajectory.GRAVITY) {
+            // A player who missed the landing falls as usual.
+            plugin.getScheduler().runAtEntityLater(player, () -> {
+                if (pushed.get(player.getUniqueId()) == trajectory) {
+                    Gravity.reset(player);
+                }
+            }, (long) trajectory.getTicks() + LATE_TICKS);
+        }
+
+        if (pushes > 0) {
+            flights.put(player.getUniqueId(), new Flight(end(start, trajectory), trajectory,
+                    player.getVelocity().getY(), pushes));
         }
 
         plugin.getSound().launch(player, pad);
@@ -163,21 +186,22 @@ public class Launcher {
         return start.toVector().add(points.get(points.size() - 1));
     }
 
-    /** Sets the speed of the path in the first ticks of it. The second time makes up for a late first one. */
-    private void glide(Player player, Trajectory trajectory) {
-        for (int i = 1; i <= Trajectory.GLIDE_TICKS; i++) {
-            int tick = i;
-            plugin.getScheduler().runAtEntityLater(player, () -> player.setVelocity(trajectory.glide(tick)), tick);
+    /** Sets the speed of the path again, unless the player left it. */
+    private void push(Player player, Trajectory trajectory, int tick) {
+        if (pushed.get(player.getUniqueId()) == trajectory) {
+            player.setVelocity(trajectory.glide(tick));
         }
     }
 
     private void correct(Player player, Flight flight) {
 
-        flights.remove(player.getUniqueId(), flight);
+        if (flights.get(player.getUniqueId()) != flight) {
+            return;
+        }
 
         Vector speed = flight.correction();
 
-        if (speed != null && isLaunched(player)) {
+        if (speed != null) {
             player.setVelocity(speed);
         }
     }
@@ -206,6 +230,7 @@ public class Launcher {
         if (time != null && !isCoolingDown(player)) {
             plugin.getScheduler().runAtEntityLater(player, () -> {
                 if (launched.remove(id, time)) {
+                    stop(player);
                     plugin.getEffects().stop(player);
                 }
             }, 1L);
@@ -216,6 +241,17 @@ public class Launcher {
         plugin.getEffects().stop(player);
         launched.remove(player.getUniqueId());
         movements.remove(player.getUniqueId());
+        stop(player);
+    }
+
+    /**
+     * Ends the push of a player who is somewhere else.
+     *
+     * @param player the player
+     */
+    public void stop(Player player) {
+        Gravity.reset(player);
+        pushed.remove(player.getUniqueId());
         flights.remove(player.getUniqueId());
     }
 

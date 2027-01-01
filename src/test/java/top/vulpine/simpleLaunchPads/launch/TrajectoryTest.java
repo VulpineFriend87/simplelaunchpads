@@ -37,7 +37,7 @@ class TrajectoryTest {
     @DisplayName("a target out of reach is reported")
     void tooFar() {
 
-        Trajectory far = Trajectory.solve(new Vector(80, 0, 0), 5);
+        Trajectory far = Trajectory.solve(new Vector(120, 0, 0), 5);
 
         assertFalse(far.isReachable());
         assertTrue(far.push(0.6).length() < Trajectory.MAX_SPEED + 2);
@@ -45,19 +45,27 @@ class TrajectoryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"0,1", "0,10", "5,3", "-8,2"})
-    @DisplayName("the reach is the longest distance of a height")
-    void reach(double rise, double height) {
+    @CsvSource({"1", "2", "5", "20"})
+    @DisplayName("every height reaches every distance")
+    void heights(double height) {
+        for (double distance = 1; distance <= Trajectory.MAX_DISTANCE; distance++) {
 
-        double reach = Trajectory.reach(rise, height);
+            Trajectory trajectory = Trajectory.solve(new Vector(distance, 0, 0), height);
+            List<Vector> points = trajectory.points();
 
-        assertTrue(Trajectory.solve(new Vector(reach - 0.01, rise, 0), height).isReachable());
-        assertFalse(Trajectory.solve(new Vector(reach + 0.01, rise, 0), height).isReachable());
-        assertEquals(0, Trajectory.reach(Trajectory.MAX_HEIGHT, 1));
+            assertTrue(trajectory.isReachable());
+            assertEquals(0, points.get(points.size() - 1).distance(new Vector(distance, 0, 0)), 1e-6);
+            assertEquals(height, points.stream().mapToDouble(Vector::getY).max().orElseThrow(), 1e-6);
+
+            for (int i = 1; i < points.size(); i++) {
+                assertTrue(points.get(i).getX() - points.get(i - 1).getX() <= Trajectory.MAX_SPEED + 1e-9);
+            }
+        }
     }
 
     @ParameterizedTest
-    @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "30,0,10,8,0.6", "38,0,0,10,0.6", "0,0,0,5,0.6"})
+    @CsvSource({"10,0,0,3,1", "10,0,0,3,0.6", "12,2,-6,4,0.8", "20,0,8,8,0.6", "25,0,0,10,0.6", "30,0,10,8,0.6", "38,0,0,10,0.6", "0,0,0,5,0.6", "43,0,0,1,0.6", "43,0,0,4,0.6",
+            "30,0,30,2,1", "96,0,0,1,0.6", "60,8,0,1,0.8", "50,-9,0,1,0.6"})
     @DisplayName("players land on the target from the air and from the ground")
     void push(double x, double y, double z, double height, double slipperiness) {
 
@@ -70,14 +78,14 @@ class TrajectoryTest {
 
         for (int tick = 0; tick <= whole; tick++) {
 
-            if (tick >= 1 && tick <= Trajectory.GLIDE_TICKS && trajectory.needsGlide(slipperiness)) {
+            if (tick >= 1 && tick <= trajectory.pushes(slipperiness)) {
                 speed = trajectory.glide(tick);
             }
 
             double drag = tick == 0 ? 0.91 * slipperiness : 0.91;
 
             position.add(speed.clone().multiply(tick == whole ? trajectory.getTicks() - whole : 1));
-            speed = new Vector(speed.getX() * drag, (speed.getY() - 0.08) * 0.98, speed.getZ() * drag);
+            speed = new Vector(speed.getX() * drag, (speed.getY() - trajectory.getGravity()) * 0.98, speed.getZ() * drag);
         }
 
         assertEquals(0, position.distance(new Vector(x, y, z)), 1e-6);
