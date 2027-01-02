@@ -47,6 +47,9 @@ public final class Trajectory {
 
     private static final double SPRINT_THRUST = 0.02548;
 
+    /** A faster change was not made by the movement keys, in blocks per tick. */
+    private static final double MAX_THRUST = 0.04;
+
     /** A slower player was stopped by something, in blocks per tick. */
     private static final double MIN_SPEED = 0.2;
 
@@ -125,16 +128,12 @@ public final class Trajectory {
     }
 
     /**
-     * Finds the push that lands on the same point with the movement keys held. Only long pushes change.
+     * Finds the push that lands on the same point with the movement keys held.
      *
      * @param thrust how much the keys speed up the player each tick
      * @return the path, which ends before the point if the keys are not held
      */
     public Trajectory steered(Vector thrust) {
-
-        if (hold == 1) {
-            return this;
-        }
 
         double left = ticks - hold + 1;
         double added = hold - 1 + travel(left) + drift(left);
@@ -259,14 +258,28 @@ public final class Trajectory {
      *
      * @param before the first movement
      * @param step the one after it
-     * @return the speed added in a tick, never more than the keys can add
+     * @return the speed added in a tick, or null if something else changed the speed
      */
     static Vector thrustBetween(Vector before, Vector step) {
+        return thrustFrom(before.clone().multiply(HORIZONTAL_DRAG), step);
+    }
 
-        Vector thrust = across(step.clone().subtract(before.clone().multiply(HORIZONTAL_DRAG)));
-        double length = thrust.length();
+    /**
+     * Finds how much the movement keys sped up a player whose speed was just set.
+     *
+     * @param tick how long after the push the speed was set, in ticks
+     * @param step the movement after it
+     * @return the speed added in a tick, or null if something else changed the speed
+     */
+    Vector thrustAt(int tick, Vector step) {
+        return thrustFrom(glide(tick), step);
+    }
 
-        return length > SPRINT_THRUST ? thrust.multiply(SPRINT_THRUST / length) : thrust;
+    private static Vector thrustFrom(Vector speed, Vector step) {
+
+        Vector thrust = across(step.clone().subtract(speed));
+
+        return thrust.length() > MAX_THRUST ? null : thrust;
     }
 
     private static Vector limit(Vector speed) {

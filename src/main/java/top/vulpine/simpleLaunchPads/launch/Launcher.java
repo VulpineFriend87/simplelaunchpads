@@ -142,8 +142,9 @@ public class Launcher {
 
         Vector heading = lastMovement(player).heading();
         Trajectory path = pad.launch(start, heading);
-        Trajectory trajectory = path.steered(Trajectory.thrust(heading, player.isSprinting()));
+        Vector held = Trajectory.thrust(heading, player.isSprinting());
         double slipperiness = slipperiness(player, start);
+        Trajectory trajectory = path.pushes(slipperiness) > 0 ? path.steered(held) : path;
 
         player.setFallDistance(0);
         Gravity.set(player, trajectory.getGravity());
@@ -169,7 +170,7 @@ public class Launcher {
         }
 
         if (pushes > 0) {
-            flights.put(player.getUniqueId(), new Flight(end(start, path), trajectory,
+            flights.put(player.getUniqueId(), new Flight(end(start, path), trajectory, held,
                     player.getVelocity().getY(), pushes));
         }
 
